@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logits, Exponential and Normalization — Visual Lesson</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#182235;font:16px/1.55 system-ui,Segoe UI,sans-serif}
+main{max-width:900px;margin:32px auto;padding:0 16px 45px}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 8px}h2{font-size:21px;margin:0 0 10px}p{margin:7px 0;color:#3b4a60}
+.card{background:white;border:1px solid #dfe6ef;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 5px 18px #17203308}
+.sub{color:#64748b}.equation{background:#eef5ff;border:1px solid #c9ddff;padding:14px;border-radius:10px;text-align:center;font-size:19px;font-weight:650;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-align:center}.big{font-size:25px;font-weight:750;color:#245fce}.muted{font-size:13px;color:#64748b}
+.row{display:grid;grid-template-columns:65px 1fr 65px;gap:10px;align-items:center;margin:12px 0}.track{height:22px;background:#e9eef5;border-radius:6px;overflow:hidden}.fill{height:100%;width:0;background:#4386e8;border-radius:6px;transition:width .2s}.value{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+label{display:block;font-weight:650;margin:8px 0 4px}input{width:100%;accent-color:#2563eb}button{border:0;border-radius:9px;padding:9px 14px;background:#2563eb;color:white;font-weight:650;font-size:15px;cursor:pointer}
+.note{background:#fff8e8;border-left:4px solid #e6a323;padding:11px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.step{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px}.step strong{display:block;margin-bottom:4px}
+@media(max-width:650px){.grid,.steps{grid-template-columns:1fr}.card{padding:15px}.row{grid-template-columns:55px 1fr 58px}}
+</style></head>
+<body><main>
+<h1>From logits to probabilities</h1><p class="sub">A visual, step-by-step explanation of four words used in Softmax.</p>
+<section class="card"><h2>1. Logits = raw model scores</h2>
+<p>Imagine a neural network sees a picture and tries to classify it. Before producing probabilities, it gives each possible class a raw score.</p>
+<div class="grid">
+<div class="tile"><div>Cat</div><div class="big">2.0</div><div class="muted">logit</div></div>
+<div class="tile"><div>Dog</div><div class="big">1.0</div><div class="muted">logit</div></div>
+<div class="tile"><div>Bird</div><div class="big">0.1</div><div class="muted">logit</div></div>
+</div><p>These scores are not percentages. They can be negative, zero, or positive. A larger score means the model is leaning more toward that class.</p></section>
+<section class="card"><h2>2. Exponential = raise a number to a power</h2>
+<p>For example, \(2^3\) means multiply 2 by itself 3 times:</p><div class="equation">2³ = 2 × 2 × 2 = 8</div>
+<p>Softmax uses the special number <b>e ≈ 2.71828</b> as the base. So \(e^2\) means e multiplied by itself:</p><div class="equation">e² ≈ 2.71828 × 2.71828 ≈ 7.389</div>
+<p><b>Exponentiate</b> is simply the verb: apply an exponential operation to a number. For a logit z, Softmax computes \(e^z\).</p></section>
+<section class="card"><h2>3. Watch the logits get exponentiated</h2>
+<div class="steps"><div class="step"><strong>Raw logit</strong>Cat: 2.0</div><div class="step"><strong>Apply e to power</strong>e²</div><div class="step"><strong>Calculate</strong>2.718²</div><div class="step"><strong>Result</strong>7.389</div></div>
+<p style="margin-top:12px">Doing this for all three classes:</p>
+<div class="grid"><div class="tile"><div>e²</div><div class="big">7.389</div></div><div class="tile"><div>e¹</div><div class="big">2.718</div></div><div class="tile"><div>e⁰·¹</div><div class="big">1.105</div></div></div>
+<p>The transformed values are all positive. The larger scores receive larger exponential values.</p></section>
+<section class="card"><h2>4. Normalize = divide by the total</h2>
+<p>Add the exponential values first:</p><div class="equation">7.389 + 2.718 + 1.105 = 11.212</div>
+<p>Then divide every value by 11.212:</p>
+<div class="grid"><div class="tile"><div>Cat</div><div class="big">7.389 ÷ 11.212</div><b>≈ 0.659</b></div><div class="tile"><div>Dog</div><div class="big">2.718 ÷ 11.212</div><b>≈ 0.242</b></div><div class="tile"><div>Bird</div><div class="big">1.105 ÷ 11.212</div><b>≈ 0.099</b></div></div>
+<p>These are probabilities (as proportions). Multiply by 100 to express them as percentages.</p>
+<div class="note"><b>Why divide by the total?</b> It makes all the outputs add up to exactly 1, or 100% (apart from tiny rounding differences).</div></section>
+<section class="card"><h2>5. Interactive experiment</h2>
+<p>Change the raw scores below. Watch how exponentiation and normalization change the final probabilities.</p>
+<div class="grid">
+<div class="tile"><label for="cat">Cat logit: <span id="catv">2.0</span></label><input id="cat" type="range" min="-2" max="5" step=".1" value="2"></div>
+<div class="tile"><label for="dog">Dog logit: <span id="dogv">1.0</span></label><input id="dog" type="range" min="-2" max="5" step=".1" value="1"></div>
+<div class="tile"><label for="bird">Bird logit: <span id="birdv">0.1</span></label><input id="bird" type="range" min="-2" max="5" step=".1" value=".1"></div>
+</div>
+<h3>After exponentiation</h3><div id="exps" class="equation">[7.389, 2.718, 1.105]</div>
+<p>Sum of exponential values: <b id="sum">11.212</b></p>
+<h3>After normalization: probabilities</h3>
+<div class="row"><b>Cat</b><div class="track"><div id="bar0" class="fill"></div></div><div id="pct0" class="value">65.9%</div></div>
+<div class="row"><b>Dog</b><div class="track"><div id="bar1" class="fill"></div></div><div id="pct1" class="value">24.2%</div></div>
+<div class="row"><b>Bird</b><div class="track"><div id="bar2" class="fill"></div></div><div id="pct2" class="value">9.9%</div></div>
+<p><b>Total:</b> <span id="total">100.0%</span></p><button id="reset">Reset example</button>
+<div class="note">Try making all three logits equal. Each class will receive about 33.3%. Try making one score much larger than the others. Its probability will approach 100%.</div></section>
+<section class="card"><h2>6. Put the whole Softmax process together</h2>
+<div class="equation">Logits → Exponentiate → Normalize → Probabilities</div>
+<p>That is the complete idea. Softmax takes raw scores, applies \(e^z\) to each one, then divides each transformed value by the sum of all transformed values.</p>
+<p><b>One technical note:</b> Real implementations often subtract the largest logit before exponentiating. This is called a numerical-stability trick. It does not change the final Softmax probabilities.</p></section>
+</main>
+<script>
+const ids=['cat','dog','bird'];
+function update(){
+ const z=ids.map(id=>+document.getElementById(id).value);
+ ids.forEach((id,i)=>document.getElementById(id+'v').textContent=z[i].toFixed(1));
+ const max=Math.max(...z), ex=z.map(v=>Math.exp(v-max)), s=ex.reduce((a,b)=>a+b,0), p=ex.map(v=>v/s);
+ document.getElementById('exps').textContent='['+ex.map(v=>v.toFixed(3)).join(', ')+'] (stability-adjusted)';
+ document.getElementById('sum').textContent=s.toFixed(3);
+ p.forEach((v,i)=>{document.getElementById('bar'+i).style.width=(v*100)+'%';document.getElementById('pct'+i).textContent=(v*100).toFixed(1)+'%';});
+ document.getElementById('total').textContent=(p.reduce((a,b)=>a+b,0)*100).toFixed(1)+'%';
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',update));
+document.getElementById('reset').onclick=()=>{[2,1,.1].forEach((v,i)=>document.getElementById(ids[i]).value=v);update();};update();
+</script></body></html>
