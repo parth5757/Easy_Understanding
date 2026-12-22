@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mean-variance model</title>
+<meta name="claude:search" content="An interactive lesson on Markowitz mean-variance portfolio theory. It derives the efficient frontier, minimum-variance portfolio, utility form, tangency portfolio and capital market line, with sliders and animated plots for correlation, risk aversion, risk-free rate and estimation error. Like a quantitative finance textbook chapter with live figures.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--bg:#f4f6f9;--ink:#0f172a;--mute:#566074;--line:#d8dde6;--card:#fff;--teal:#0b7a75;--amber:#c2410c;--blue:#2f5bd3;--wash:#e6f2f1;--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1320;--ink:#e7ebf3;--mute:#9aa6ba;--line:#263146;--card:#141c2d;--teal:#3cc4bb;--amber:#fb923c;--blue:#8aa6ff;--wash:#12303a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1320;--ink:#e7ebf3;--mute:#9aa6ba;--line:#263146;--card:#141c2d;--teal:#3cc4bb;--amber:#fb923c;--blue:#8aa6ff;--wash:#12303a;color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+h1,h2,h3{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:780px;margin:0 auto;padding:0 16px 80px}
+header.top{padding:40px 0 8px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font:600 clamp(30px,6vw,44px)/1.1 var(--sans);margin:12px 0 14px;letter-spacing:-.02em}
+.lede{font-size:18px;color:var(--mute);max-width:62ch;margin:0}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0}
+nav.toc a{font:500 13px/1 var(--mono);color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:8px 10px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--teal);color:var(--teal);outline:none}
+section{padding-top:48px}
+h2{font:600 26px/1.2 var(--sans);margin:0 0 6px;letter-spacing:-.01em;display:flex;gap:12px;align-items:baseline}
+h2 .n{font:500 14px/1 var(--mono);color:var(--teal)}
+h3{font:600 18px/1.3 var(--sans);margin:28px 0 6px}
+p{margin:10px 0;max-width:68ch}
+ul,ol{max-width:68ch;padding-left:22px;margin:10px 0}
+li{margin:5px 0}
+code,.mono{font-family:var(--mono);font-size:.9em}
+.eq{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:6px 0;max-width:100%}
+.katex{font-size:1.06em}
+.note{border-left:3px solid var(--teal);background:var(--wash);padding:10px 14px;border-radius:0 8px 8px 0;margin:16px 0;max-width:68ch}
+.note.warn{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--card))}
+.note b.t{display:block;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:var(--teal)}
+.note.warn b.t{color:var(--amber)}
+.note p{margin:6px 0}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:20px 0}
+.fig canvas{width:100%;display:block}
+.fig .cap{font-size:13px;color:var(--mute);margin:10px 0 0;max-width:none}
+.ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 22px;margin-top:12px}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline}
+.ctl label{font-size:14px;color:var(--mute)}
+.ctl output{font:500 14px/1 var(--mono);color:var(--ink)}
+.ctl input{grid-column:1/-1;width:100%;margin:6px 0 0;height:28px;accent-color:var(--teal)}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+.ro div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--mute)}
+.ro b{font:500 17px/1.4 var(--mono)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:500 14px/1 var(--sans);padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:40px}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.lg i{display:inline-block;width:14px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.lg i.d{border-top-style:dashed}.lg i.b{height:10px;width:10px;border:0;border-radius:50%;margin-right:6px}
+table.sig{border-collapse:collapse;font:13px var(--mono);width:100%;min-width:430px}
+table.sig th,table.sig td{padding:7px 8px;text-align:right;border:1px solid var(--line)}
+table.sig th{font-weight:500;color:var(--mute);background:var(--card)}
+.scroll{overflow-x:auto}
+table.ref{border-collapse:collapse;width:100%;font-size:14px}
+table.ref td,table.ref th{border-top:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+table.ref th{font:500 12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono);margin:0}
+.src{margin-top:56px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Portfolio theory · Markowitz 1952</div>
+  <h1>The mean-variance model</h1>
+  <p class="lede">How to turn a pile of assets into one portfolio by trading expected return against variance. Derivations, formulas and live figures, including the part that explains why the raw model fails in practice.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#s1">1 Return and risk</a><a href="#s2">2 Two assets</a><a href="#s3">3 Matrix form</a><a href="#s4">4 Frontier</a><a href="#s5">5 Risk aversion</a><a href="#s6">6 Risk-free asset</a><a href="#s7">7 Estimation error</a><a href="#s8">8 Fixes</a><a href="#s9">9 Cheat sheet</a>
+  </nav>
+</header>
+
+<section id="s1">
+  <h2><span class="n">01</span>Return and risk</h2>
+  <p>The model compresses every asset into two numbers: how much it is expected to earn, and how much that earning wobbles. Everything else is algebra on those numbers.</p>
+  <h3>Definitions</h3>
+  <p>Simple return of an asset over one period, with dividends \(d_t\):</p>
+  <div class="eq">$$r_t=\frac{P_t-P_{t-1}+d_t}{P_{t-1}}$$</div>
+  <p>Expected return and variance of the (random) return \(r\), and their sample estimates from \(T\) observations:</p>
+  <div class="eq">$$\mu=\mathbb E[r],\qquad \hat\mu=\frac1T\sum_{t=1}^{T}r_t$$</div>
+  <div class="eq">$$\sigma^2=\mathbb E\big[(r-\mu)^2\big],\qquad \hat\sigma^2=\frac1{T-1}\sum_{t=1}^{T}(r_t-\hat\mu)^2$$</div>
+  <p>Two assets \(i,j\) move together according to their covariance and correlation:</p>
+  <div class="eq">$$\sigma_{ij}=\mathbb E\big[(r_i-\mu_i)(r_j-\mu_j)\big],\qquad \rho_{ij}=\frac{\sigma_{ij}}{\sigma_i\sigma_j}\in[-1,1]$$</div>
+  <p>To annualise daily figures, means scale with time and volatilities with its square root: \(\mu_{\text{ann}}=252\,\mu_d\), \(\sigma_{\text{ann}}=\sqrt{252}\,\sigma_d\). Variances scale linearly, because independent shocks add in variance, not in standard deviation.</p>
+  <h3>What the model assumes</h3>
+  <ul>
+    <li><b>One period.</b> You choose weights once, hold, and are judged at the end.</li>
+    <li><b>Only mean and variance matter.</b> Justified if returns are jointly normal, or if utility is quadratic (section 5).</li>
+    <li><b>More return is better, less variance is better.</b> The investor is risk averse.</li>
+    <li><b>\(\mu\) and \(\Sigma\) are known.</b> This is the assumption that breaks (section 7).</li>
+    <li><b>No frictions.</b> No costs, taxes or price impact, and positions can be any size.</li>
+  </ul>
+</section>
+
+<section id="s2">
+  <h2><span class="n">02</span>Two assets: where diversification comes from</h2>
+  <p>Put weight \(w\) in asset 1 and \(1-w\) in asset 2. The portfolio return is linear in the weights, so the expected return is just a weighted average. The variance is not.</p>
+  <div class="eq">$$\mu_p=w\mu_1+(1-w)\mu_2$$</div>
+  <div class="eq">$$\sigma_p^2=w^2\sigma_1^2+(1-w)^2\sigma_2^2+2\,w(1-w)\,\rho\,\sigma_1\sigma_2$$</div>
+  <p>The cross term is the whole story. For long positions, \((w\sigma_1+(1-w)\sigma_2)^2-\sigma_p^2=2w(1-w)\sigma_1\sigma_2(1-\rho)\ge 0\). So portfolio risk never exceeds the weighted average of the two risks, and the gap grows as \(\rho\) falls. Only at \(\rho=+1\) is there no benefit.</p>
+  <div class="fig">
+    <canvas id="c2" aria-label="Risk and return of mixes of two assets for different correlations"></canvas>
+    <div class="lg"><span><i style="border-color:var(--teal)"></i>mixes at chosen ρ</span><span><i style="border-color:var(--mute);opacity:.6"></i>ρ = +1, 0, −1 for reference</span><span><i class="b" style="background:var(--amber)"></i>your mix</span><span><i class="b" style="background:var(--blue)"></i>the assets alone</span></div>
+    <div class="ctls">
+      <div class="ctl"><label for="r2rho">Correlation ρ</label><output id="o2rho">0.30</output><input type="range" id="r2rho" min="-1" max="1" step="0.05" value="0.3"></div>
+      <div class="ctl"><label for="r2w">Weight in asset 1</label><output id="o2w">60%</output><input type="range" id="r2w" min="-0.5" max="1.5" step="0.01" value="0.6"></div>
+    </div>
+    <div class="ro">
+      <div><span>Expected return μp</span><b id="r2m">–</b></div>
+      <div><span>Risk σp</span><b id="r2s">–</b></div>
+      <div><span>Avg. of the two risks</span><b id="r2a">–</b></div>
+      <div><span>Risk removed</span><b id="r2b">–</b></div>
+      <div><span>Min-risk weight in 1</span><b id="r2g">–</b></div>
+      <div><span>Min risk σ</span><b id="r2gs">–</b></div>
+    </div>
+    <div class="btns"><button class="pri" id="b2sweep" type="button">Sweep the weight</button><button id="b2gmv" type="button">Jump to min-risk mix</button></div>
+    <p class="cap">Asset 1: 8% return, 10% risk. Asset 2: 12% return, 20% risk (illustrative). Weights below 0% or above 100% mean shorting one asset to lever the other.</p>
+  </div>
+  <h3>The minimum-variance mix</h3>
+  <p>Set \(d\sigma_p^2/dw=0\):</p>
+  <div class="eq">$$w_1^{*}=\frac{\sigma_2^2-\rho\sigma_1\sigma_2}{\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2},\qquad \sigma_{\min}^2=\frac{\sigma_1^2\sigma_2^2(1-\rho^2)}{\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2}$$</div>
+  <p>Three things to check with the sliders. At \(\rho=-1\), \(\sigma_{\min}=0\): a perfect hedge. When \(\rho>\sigma_1/\sigma_2\) (here 0.5), \(w_1^*>1\), so the minimum-risk portfolio shorts the riskier asset. And the minimum-risk mix usually sits below both assets' individual risk, which is the free lunch.</p>
+</section>
+
+<section id="s3">
+  <h2><span class="n">03</span>Many assets: matrix form</h2>
+  <p>With \(N\) assets, stack the weights in \(w\), expected returns in \(\mu\), and all variances and covariances in the matrix \(\Sigma\), where \(\Sigma_{ij}=\sigma_{ij}\). The budget constraint is \(\mathbf 1^\top w=1\).</p>
+  <div class="eq">$$\mu_p=w^\top\mu,\qquad \sigma_p^2=w^\top\Sigma w=\sum_{i=1}^{N}\sum_{j=1}^{N}w_iw_j\sigma_{ij}$$</div>
+  <p>Covariance and correlation are linked by the volatility vector \(\sigma\): \(\Sigma=\operatorname{diag}(\sigma)\,R\,\operatorname{diag}(\sigma)\). \(\Sigma\) must be positive semi-definite, since no portfolio can have negative variance. It has \(N(N+1)/2\) distinct entries: 5,050 for \(N=100\).</p>
+  <h3>Why diversification has a floor</h3>
+  <p>Take equal weights \(1/N\), average variance \(\bar\sigma^2\) and average covariance \(\overline{\mathrm{cov}}\):</p>
+  <div class="eq">$$\sigma_p^2=\frac{1}{N}\bar\sigma^2+\Big(1-\frac1N\Big)\overline{\mathrm{cov}}\;\xrightarrow{N\to\infty}\;\overline{\mathrm{cov}}$$</div>
+  <p>Idiosyncratic risk (the \(\bar\sigma^2/N\) term) dies as you add names. The average covariance, the common factor, never does. That is why adding the 200th stock does almost nothing, and why correlation, not volatility, is the hard thing to model.</p>
+  <h3>The four-asset universe used below</h3>
+  <p>All remaining figures use these illustrative numbers. They are made up for teaching, not market data.</p>
+  <div class="fig">
+    <div class="scroll"><table class="sig" id="sigtab" aria-label="Expected returns, volatilities and covariance matrix"></table></div>
+    <p class="cap">Shading shows covariance strength. Σ entries are shown ×10⁻⁴, so 256 means 0.0256, i.e. a 16% volatility squared.</p>
+  </div>
+</section>
+
+<section id="s4">
+  <h2><span class="n">04</span>The efficient frontier</h2>
+  <p>For every target return \(\mu_p\), find the portfolio with the smallest variance. The set of answers is the <b>minimum-variance frontier</b>. Its upper half, the part where you cannot get more return at the same risk, is the <b>efficient frontier</b>.</p>
+  <h3>The problem</h3>
+  <div class="eq">$$\min_{w}\;\tfrac12\,w^\top\Sigma w\quad\text{s.t.}\quad \mu^\top w=\mu_p,\;\;\mathbf 1^\top w=1$$</div>
+  <h3>Derivation</h3>
+  <p><b>Step 1, Lagrangian.</b> One multiplier per constraint:</p>
+  <div class="eq">$$\mathcal L=\tfrac12 w^\top\Sigma w+\lambda\,(\mu_p-\mu^\top w)+\nu\,(1-\mathbf 1^\top w)$$</div>
+  <p><b>Step 2, first-order condition.</b> Differentiate in \(w\) and set to zero:</p>
+  <div class="eq">$$\Sigma w-\lambda\mu-\nu\mathbf 1=0\;\;\Longrightarrow\;\; w=\lambda\,\Sigma^{-1}\mu+\nu\,\Sigma^{-1}\mathbf 1$$</div>
+  <p><b>Step 3, name four scalars.</b> They summarise the whole market:</p>
+  <div class="eq">$$A=\mathbf 1^\top\Sigma^{-1}\mu,\quad B=\mu^\top\Sigma^{-1}\mu,\quad C=\mathbf 1^\top\Sigma^{-1}\mathbf 1,\quad D=BC-A^2$$</div>
+  <p><b>Step 4, impose the constraints.</b> Substituting \(w\) into \(\mu^\top w=\mu_p\) and \(\mathbf 1^\top w=1\) gives two linear equations:</p>
+  <div class="eq">$$B\lambda+A\nu=\mu_p,\qquad A\lambda+C\nu=1\;\;\Longrightarrow\;\;\lambda=\frac{C\mu_p-A}{D},\quad \nu=\frac{B-A\mu_p}{D}$$</div>
+  <p><b>Step 5, the optimal weights.</b></p>
+  <div class="eq">$$w^*(\mu_p)=\frac{B-A\mu_p}{D}\,\Sigma^{-1}\mathbf 1+\frac{C\mu_p-A}{D}\,\Sigma^{-1}\mu$$</div>
+  <p><b>Step 6, its variance.</b> Since \(\Sigma w^*=\lambda\mu+\nu\mathbf 1\), we get \(w^{*\top}\Sigma w^*=\lambda\mu_p+\nu\), which simplifies to:</p>
+  <div class="eq">$$\sigma^2(\mu_p)=\frac{C\mu_p^2-2A\mu_p+B}{D}$$</div>
+  <h3>What the result tells you</h3>
+  <ul>
+    <li><b>Shape.</b> Variance is a parabola in \(\mu_p\). Rearranged, \(\dfrac{\sigma^2}{1/C}-\dfrac{(\mu_p-A/C)^2}{D/C^2}=1\), a hyperbola in (σ, μ) space with asymptotes of slope \(\pm\sqrt{D/C}\).</li>
+    <li><b>Global minimum variance (GMV)</b> is the vertex: \(\mu_g=A/C\), \(\sigma_g^2=1/C\), \(w_g=\Sigma^{-1}\mathbf 1/C\). It needs no return estimates at all.</li>
+    <li><b>Efficient</b> means \(\mu_p\ge A/C\). Points below the vertex are dominated by a point above with the same risk.</li>
+    <li><b>Two-fund theorem.</b> \(w^*\) is linear in \(\mu_p\), so every frontier portfolio is a mix of any two others. You only need to find two.</li>
+    <li><b>Geometry.</b> Constant-variance surfaces are ellipsoids \(w^\top\Sigma w=c\). The constraints cut out a flat set, and the optimum is where the smallest ellipsoid just touches it.</li>
+  </ul>
+  <div class="fig">
+    <canvas id="c4" aria-label="Random portfolios and the efficient frontier"></canvas>
+    <div class="lg"><span><i class="b" style="background:var(--blue);opacity:.45"></i>2,600 random long-only portfolios</span><span><i style="border-color:var(--teal)"></i>efficient frontier (shorting allowed)</span><span><i class="d" style="border-color:var(--teal);opacity:.6"></i>inefficient branch</span><span><i class="b" style="background:var(--amber)"></i>min-variance portfolio</span></div>
+    <div class="btns"><button class="pri" id="b4" type="button">Replay animation</button></div>
+    <p class="cap">The cloud shows what is achievable without shorting. The curve is the analytic frontier from the formula above, which allows negative weights, so it reaches further left and higher than the cloud. Adding the constraint \(w\ge 0\) turns the problem into a quadratic program with no closed form, and its frontier lies inside this one.</p>
+  </div>
+  <div class="note"><b class="t">Reading the plot</b><p>The cloud is bounded on the left by the long-only frontier. Every point in the cloud has a point on the curve with higher return and the same risk, unless it is already on the boundary.</p></div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">05</span>Choosing a point: risk aversion</h2>
+  <p>The frontier says which portfolios are sensible. It does not say which one you should hold. That depends on how much risk you are willing to take for return, which is a utility question.</p>
+  <h3>Why mean and variance are enough</h3>
+  <ul>
+    <li><b>Quadratic utility.</b> If \(u(W)=W-\tfrac b2W^2\), then \(\mathbb E[u(W)]\) depends only on the mean and variance of \(W\).</li>
+    <li><b>Normal returns with constant absolute risk aversion.</b> For \(W\sim\mathcal N(\mu,\sigma^2)\) and \(u=-e^{-aW}\), \(\mathbb E[u]=-\exp(-a\mu+\tfrac12a^2\sigma^2)\). Maximising it is the same as maximising \(\mu-\tfrac a2\sigma^2\).</li>
+  </ul>
+  <p>Both lead to the same objective, with \(\gamma\) the risk-aversion coefficient:</p>
+  <div class="eq">$$\max_w\;\; w^\top\mu-\frac\gamma2\,w^\top\Sigma w\quad\text{s.t.}\quad \mathbf 1^\top w=1$$</div>
+  <p>The value of the objective is the <b>certainty equivalent</b>: the sure return you would swap for the gamble. Lines \(\mu=\mathrm{CE}+\tfrac\gamma2\sigma^2\) are your indifference curves. The optimum is where the highest one touches the frontier.</p>
+  <h3>Solution</h3>
+  <p>The first-order condition is \(\mu-\gamma\Sigma w=\lambda\mathbf 1\). Using the budget constraint to find \(\lambda=(A-\gamma)/C\):</p>
+  <div class="eq">$$w^*=\frac1\gamma\,\Sigma^{-1}(\mu-\lambda\mathbf 1)\;=\;\underbrace{w_g}_{\text{min-variance}}+\;\frac1\gamma\,\underbrace{\Sigma^{-1}\big(\mu-\mu_g\mathbf 1\big)}_{\text{speculative bet}}$$</div>
+  <p>Everyone starts from the minimum-variance portfolio and adds a bet on expected returns, scaled by \(1/\gamma\). As \(\gamma\to\infty\) you hold \(w_g\). As \(\gamma\) falls, the bet grows, and so do the extreme weights.</p>
+  <div class="fig">
+    <canvas id="c5" aria-label="Optimal point on the frontier for a given risk aversion"></canvas>
+    <div class="lg"><span><i style="border-color:var(--teal)"></i>efficient frontier</span><span><i class="d" style="border-color:var(--amber)"></i>your indifference curve</span><span><i class="b" style="background:var(--amber)"></i>optimal portfolio</span></div>
+    <div class="ctls"><div class="ctl"><label for="r5">Risk aversion γ</label><output id="o5">5.0</output><input type="range" id="r5" min="0" max="100" step="1" value="34"></div></div>
+    <div class="ro">
+      <div><span>Expected return μp</span><b id="r5m">–</b></div>
+      <div><span>Risk σp</span><b id="r5s">–</b></div>
+      <div><span>Certainty equivalent</span><b id="r5c">–</b></div>
+    </div>
+    <canvas id="c5b" style="margin-top:14px" aria-label="Optimal weights"></canvas>
+    <p class="cap">Weights in each asset at the chosen γ. Drag γ down and watch the weights swing. Small changes in your risk appetite move the answer a lot, an early warning of section 7.</p>
+  </div>
+</section>
+
+<section id="s6">
+  <h2><span class="n">06</span>Adding a risk-free asset</h2>
+  <p>Now allow lending and borrowing at a risk-free rate \(r_f\). The risk-free asset has zero variance and zero covariance with everything, so a mix of cash and a risky portfolio \(P\) sits on a straight line in (σ, μ) space:</p>
+  <div class="eq">$$\mu=r_f+\frac{\mu_P-r_f}{\sigma_P}\,\sigma$$</div>
+  <p>The slope is the <b>Sharpe ratio</b> of \(P\). You want the steepest line that still touches the risky frontier.</p>
+  <h3>Tangency portfolio</h3>
+  <div class="eq">$$\max_w\;\frac{w^\top(\mu-r_f\mathbf 1)}{\sqrt{w^\top\Sigma w}}$$</div>
+  <p>The ratio is unchanged if you scale \(w\), so ignore the budget constraint and normalise afterwards. Setting the gradient to zero gives \((\mu-r_f\mathbf 1)\,(w^\top\Sigma w)=(w^\top(\mu-r_f\mathbf 1))\,\Sigma w\), so \(\Sigma w\) is proportional to \(\mu-r_f\mathbf 1\). Normalising to sum to one:</p>
+  <div class="eq">$$w_t=\frac{\Sigma^{-1}(\mu-r_f\mathbf 1)}{A-r_fC},\qquad S^*=\sqrt{(\mu-r_f\mathbf 1)^\top\Sigma^{-1}(\mu-r_f\mathbf 1)}=\sqrt{B-2r_fA+r_f^2C}$$</div>
+  <p>The line through \((0,r_f)\) and the tangency point is the <b>capital market line</b>: \(\mu=r_f+S^*\sigma\). It is a valid efficient portfolio only if \(r_f<A/C\), the return of the GMV. Above that, the tangent touches the lower branch and the maths gives nonsense.</p>
+  <h3>Separation</h3>
+  <p>Every investor, whatever their \(\gamma\), holds the same risky mix \(w_t\). They differ only in how much they put in it:</p>
+  <div class="eq">$$x=\frac{\mu_t-r_f}{\gamma\,\sigma_t^2}\ \text{in the tangency portfolio},\quad 1-x\ \text{in cash}$$</div>
+  <p>\(x>1\) means borrowing to lever the risky portfolio. This is the <b>one-fund theorem</b>, and it is the bridge to CAPM: if everyone holds \(w_t\), then \(w_t\) must be the market portfolio \(m\). The condition \(\Sigma w_m\propto\mu-r_f\mathbf 1\) reads \(\mu_i-r_f=\kappa\,\sigma_{im}\). Multiplying by \(w_m\) and summing gives \(\kappa=(\mu_m-r_f)/\sigma_m^2\), hence</p>
+  <div class="eq">$$\mu_i-r_f=\beta_i\,(\mu_m-r_f),\qquad \beta_i=\frac{\sigma_{im}}{\sigma_m^2}$$</div>
+  <div class="fig">
+    <canvas id="c6" aria-label="Capital market line and tangency portfolio"></canvas>
+    <div class="lg"><span><i style="border-color:var(--teal)"></i>efficient frontier</span><span><i style="border-color:var(--amber)"></i>capital market line</span><span><i class="d" style="border-color:var(--amber)"></i>levered part</span><span><i class="b" style="background:var(--amber)"></i>tangency portfolio</span><span><i class="b" style="background:var(--ink)"></i>you</span></div>
+    <div class="ctls">
+      <div class="ctl"><label for="r6f">Risk-free rate r<sub>f</sub></label><output id="o6f">2.0%</output><input type="range" id="r6f" min="0" max="40" step="1" value="20"></div>
+      <div class="ctl"><label for="r6x">Share of wealth in tangency portfolio</label><output id="o6x">100%</output><input type="range" id="r6x" min="0" max="200" step="1" value="100"></div>
+    </div>
+    <div class="ro">
+      <div><span>Max Sharpe ratio S*</span><b id="r6S">–</b></div>
+      <div><span>Tangency μ / σ</span><b id="r6t">–</b></div>
+      <div><span>Your μp</span><b id="r6m">–</b></div>
+      <div><span>Your σp</span><b id="r6s">–</b></div>
+      <div><span>Cash position</span><b id="r6c">–</b></div>
+    </div>
+    <canvas id="c6b" style="margin-top:14px" aria-label="Tangency portfolio weights"></canvas>
+    <p class="cap">Bars show the tangency weights, which sum to 100% of the risky part. Raise r<sub>f</sub> and the tangency point slides up the frontier and its weights change. Past 200% you are borrowing as much as you own.</p>
+  </div>
+  <div class="note warn"><b class="t">Reality check</b><p>The straight line assumes you can borrow at \(r_f\). In practice borrowing costs more, which bends the line at the tangency point. Leverage beyond the tangency is also where model error hurts most.</p></div>
+</section>
+
+<section id="s7">
+  <h2><span class="n">07</span>Why it breaks: estimation error</h2>
+  <p>Every formula above takes \(\mu\) and \(\Sigma\) as known. You only have estimates, and the optimizer treats them as truth. This is the main reason raw mean-variance optimisation disappoints.</p>
+  <h3>How noisy is a mean?</h3>
+  <p>The standard error of a sample mean is \(\sigma/\sqrt T\). For an asset with 16% annual volatility and 10 years of data, that is \(0.16/\sqrt{10}\approx 5\%\). The spread in expected returns across equities is usually smaller than that. To get the error down to 1% you would need \((0.16/0.01)^2=256\) years. Merton (1980) pointed out that variances are far easier: sampling more often (daily instead of monthly) sharpens them, while it does nothing for the mean.</p>
+  <h3>Why the optimizer amplifies it</h3>
+  <p>Weights are \(\Sigma^{-1}\mu\). Write \(\Sigma=\sum_k\lambda_k v_kv_k^\top\) in its eigenbasis. Then</p>
+  <div class="eq">$$\Sigma^{-1}\mu=\sum_k\frac{v_k^\top\mu}{\lambda_k}\,v_k$$</div>
+  <p>Directions with a small eigenvalue \(\lambda_k\) are nearly riskless combinations of assets, often spreads between similar names. Any noise in \(\mu\) along such a direction is divided by a tiny number and becomes a huge long-short position. Michaud called the optimizer an <i>error maximiser</i> for this reason. Sample \(\Sigma\) also has rank at most \(T-1\), so it is singular when \(N\ge T\).</p>
+  <div class="fig">
+    <canvas id="c7" aria-label="Tangency weights with true and noisy expected returns"></canvas>
+    <div class="lg"><span><i style="border-color:var(--ink)"></i>optimal weights if μ were known</span><span><i class="b" style="background:var(--amber)"></i>weights from noisy μ</span></div>
+    <div class="ctls">
+      <div class="ctl"><label for="r7n">Noise in each expected return</label><output id="o7n">1.5%</output><input type="range" id="r7n" min="0" max="30" step="1" value="15"></div>
+      <div class="ctl"><label for="r7s">Shrink μ toward its average</label><output id="o7s">0%</output><input type="range" id="r7s" min="0" max="100" step="1" value="0"></div>
+    </div>
+    <div class="ro">
+      <div><span>Turnover vs ideal Σ|Δw|</span><b id="r7t">–</b></div>
+      <div><span>Gross exposure Σ|w|</span><b id="r7g">–</b></div>
+      <div><span>Sharpe, if μ were known</span><b id="r7a">–</b></div>
+      <div><span>Sharpe of noisy portfolio</span><b id="r7b">–</b></div>
+    </div>
+    <div class="btns"><button class="pri" id="b7" type="button">Draw a new noisy sample</button></div>
+    <p class="cap" id="c7note">Tangency portfolio at r<sub>f</sub> = 2%. Sharpe ratios are measured in the true world, using the true μ and Σ, so the noisy portfolio can only do worse. Shrinking to 100% sets every μ equal, which turns the tangency portfolio into the minimum-variance portfolio.</p>
+  </div>
+  <div class="note warn"><b class="t">Hard fact</b><p>With four assets and 1.5% noise, which is far smaller than real-world error, the weights already move by tens of percentage points. With 100 assets the effect is much worse. A model whose output is dominated by its input noise is not a model you can trade.</p></div>
+</section>
+
+<section id="s8">
+  <h2><span class="n">08</span>What practitioners do about it</h2>
+  <h3>Stabilise \(\Sigma\)</h3>
+  <ul>
+    <li><b>Shrinkage (Ledoit-Wolf).</b> Blend the sample matrix \(S\) with a structured target \(F\) (identity, constant correlation, or a one-factor model): \(\hat\Sigma=(1-\delta)S+\delta F\). Ledoit and Wolf give an analytic \(\delta\). This lifts the small eigenvalues.</li>
+    <li><b>Factor models.</b> \(\Sigma=B\Omega B^\top+\Psi\) with a few factors cuts the parameter count from \(N(N+1)/2\) to about \(NK\).</li>
+    <li><b>Ridge.</b> Penalising \(\eta\|w\|^2\) is the same as replacing \(\Sigma\) with \(\Sigma+\eta I\).</li>
+  </ul>
+  <h3>Stabilise \(\mu\)</h3>
+  <ul>
+    <li><b>Shrink toward a common mean</b> (James-Stein, Bayes-Stein): \(\hat\mu_s=(1-\delta)\hat\mu+\delta\bar\mu\mathbf 1\). You saw this in the last figure.</li>
+    <li><b>Black-Litterman.</b> Start from the returns that make the market portfolio optimal, \(\Pi=\gamma\Sigma w_{\text{mkt}}\), and tilt them with views \(P\mu=q\) of uncertainty \(\Omega\):
+      <div class="eq">$$\mu_{BL}=\big[(\tau\Sigma)^{-1}+P^\top\Omega^{-1}P\big]^{-1}\big[(\tau\Sigma)^{-1}\Pi+P^\top\Omega^{-1}q\big]$$</div></li>
+  </ul>
+  <h3>Constrain or skip the problem</h3>
+  <ul>
+    <li><b>Constraints.</b> Long-only, position caps and turnover limits stop the extreme bets. Jagannathan and Ma showed a long-only minimum-variance portfolio behaves like one built from a shrunk \(\Sigma\).</li>
+    <li><b>Robust optimisation.</b> Maximise the worst case over a set of plausible \(\mu\): with an ellipsoid of size \(\kappa\) this adds a penalty \(\kappa\sqrt{w^\top\Omega w}\) to the objective.</li>
+    <li><b>No-\(\mu\) portfolios.</b> GMV, risk parity (equal risk contributions \(w_i(\Sigma w)_i\)) and plain \(1/N\). DeMiguel, Garlappi and Uppal (2009) found \(1/N\) hard to beat out of sample across many optimised strategies.</li>
+  </ul>
+  <h3>Where the model itself stops</h3>
+  <p>Variance treats upside and downside symmetrically and ignores skew and tails, so people also optimise CVaR or downside deviation. It is single-period, so it has no view on rebalancing, costs or learning. Multi-period and dynamic versions (Merton's continuous-time problem, and reinforcement learning formulations) address that, and the one-period mean-variance solution above is the benchmark they must beat.</p>
+</section>
+
+<section id="s9">
+  <h2><span class="n">09</span>Cheat sheet, exercises, code</h2>
+  <div class="fig" style="padding:6px 14px"><div class="scroll"><table class="ref">
+    <tr><th>Object</th><th>Formula</th></tr>
+    <tr><td>Portfolio return, variance</td><td>\(\mu_p=w^\top\mu,\quad \sigma_p^2=w^\top\Sigma w\)</td></tr>
+    <tr><td>Market scalars</td><td>\(A=\mathbf 1^\top\Sigma^{-1}\mu,\ B=\mu^\top\Sigma^{-1}\mu,\ C=\mathbf 1^\top\Sigma^{-1}\mathbf 1,\ D=BC-A^2\)</td></tr>
+    <tr><td>Frontier weights</td><td>\(w^*=\dfrac{B-A\mu_p}{D}\Sigma^{-1}\mathbf 1+\dfrac{C\mu_p-A}{D}\Sigma^{-1}\mu\)</td></tr>
+    <tr><td>Frontier variance</td><td>\(\sigma^2=\dfrac{C\mu_p^2-2A\mu_p+B}{D}\)</td></tr>
+    <tr><td>Min-variance portfolio</td><td>\(w_g=\dfrac{\Sigma^{-1}\mathbf 1}{C},\ \mu_g=\dfrac AC,\ \sigma_g^2=\dfrac1C\)</td></tr>
+    <tr><td>Utility solution</td><td>\(w^*=w_g+\dfrac1\gamma\Sigma^{-1}(\mu-\mu_g\mathbf 1)\)</td></tr>
+    <tr><td>Tangency portfolio</td><td>\(w_t=\dfrac{\Sigma^{-1}(\mu-r_f\mathbf 1)}{A-r_fC},\quad S^*=\sqrt{B-2r_fA+r_f^2C}\)</td></tr>
+    <tr><td>Capital market line</td><td>\(\mu=r_f+S^*\sigma\)</td></tr>
+    <tr><td>Investor's share in tangency</td><td>\(x=\dfrac{\mu_t-r_f}{\gamma\sigma_t^2}\)</td></tr>
+    <tr><td>CAPM</td><td>\(\mu_i-r_f=\beta_i(\mu_m-r_f)\)</td></tr>
+  </table></div></div>
+  <h3>Exercises</h3>
+  <ol>
+    <li>Derive \(w_g\) yourself from the Lagrangian with only the budget constraint. Do not look at the formula.</li>
+    <li>Prove \(\sigma^2(\mu_p)\) is minimised at \(\mu_p=A/C\) with value \(1/C\), using the parabola formula.</li>
+    <li>Show the tangency Sharpe ratio satisfies \(S^{*2}=B-2r_fA+r_f^2C\).</li>
+    <li>Run the code below on 8 to 10 real stocks with 5 years of daily data. Compute \(w_t\) from the first and second halves of the sample separately and compare them.</li>
+    <li>Repeat with a Ledoit-Wolf covariance (<code>sklearn.covariance.LedoitWolf</code>) and compare how much the weights move.</li>
+  </ol>
+  <h3>Python</h3>
+  <p>This reproduces the four-asset numbers on this page.</p>
+  <pre id="code">import numpy as np
+
+mu = np.array([.09, .08, .04, .05])
+s  = np.array([.16, .18, .06, .14])
+R  = np.array([[1, .8, .1, 0], [.8, 1, .15, .05],
+               [.1, .15, 1, .2], [0, .05, .2, 1]])
+S  = R * np.outer(s, s)
+
+one = np.ones(4)
+Si  = np.linalg.inv(S)
+A, B, C = one @ Si @ mu, mu @ Si @ mu, one @ Si @ one
+D = B * C - A**2
+
+def frontier_w(mp):
+    return ((B - A*mp) * (Si @ one) + (C*mp - A) * (Si @ mu)) / D
+
+w_gmv = Si @ one / C                  # min-variance portfolio
+rf = 0.02
+w_tan = Si @ (mu - rf * one)
+w_tan /= w_tan.sum()                  # tangency portfolio
+sharpe = np.sqrt(B - 2*rf*A + rf**2 * C)</pre>
+  <div class="btns"><button id="bcopy" type="button">Copy code</button><span id="copied" style="font-size:13px;color:var(--mute);align-self:center"></span></div>
+  <p class="src">Original sources: H. Markowitz, "Portfolio Selection", Journal of Finance (1952); R. Merton, "An analytic derivation of the efficient portfolio frontier" (1972) for the A, B, C, D algebra; W. Sharpe (1964) for CAPM; F. Black and R. Litterman (1992); O. Ledoit and M. Wolf (2004); V. DeMiguel, L. Garlappi and R. Uppal (2009). Numbers in the figures are illustrative.</p>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const pct=(v,d=1)=>(v*100).toFixed(d)+'%';
+
+/* ---------- data and linear algebra ---------- */
+const NAMES=['US equity','Intl equity','Bonds','Gold'];
+const MU=[.09,.08,.04,.05], SG=[.16,.18,.06,.14];
+const RHO=[[1,.8,.1,0],[.8,1,.15,.05],[.1,.15,1,.2],[0,.05,.2,1]];
+const N=4, SIG=RHO.map((r,i)=>r.map((x,j)=>x*SG[i]*SG[j]));
+function inv(M){const n=M.length,a=M.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>+(i===j))]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(a[r][i])>Math.abs(a[p][i]))p=r;
+    [a[i],a[p]]=[a[p],a[i]];const d=a[i][i];for(let j=0;j<2*n;j++)a[i][j]/=d;
+    for(let r=0;r<n;r++)if(r!==i){const f=a[r][i];for(let j=0;j<2*n;j++)a[r][j]-=f*a[i][j];}}
+  return a.map(r=>r.slice(n));}
+const mv=(M,v)=>M.map(r=>r.reduce((t,x,j)=>t+x*v[j],0));
+const dot=(a,b)=>a.reduce((t,x,i)=>t+x*b[i],0);
+const SI=inv(SIG), ONE=[1,1,1,1], SI1=mv(SI,ONE), SIM=mv(SI,MU);
+const A=dot(ONE,SIM), B=dot(MU,SIM), C=dot(ONE,SI1), D=B*C-A*A;
+const MG=A/C, WG=SI1.map(x=>x/C);
+const fs=mp=>Math.sqrt(Math.max((C*mp*mp-2*A*mp+B)/D,0));
+const stats=w=>[dot(w,MU),Math.sqrt(dot(w,mv(SIG,w)))];
+function tang(m,rf){const t=mv(SI,m.map(x=>x-rf));const d=dot(ONE,t);return{w:t.map(x=>x/d),d};}
+
+/* ---------- canvas helpers ---------- */
+function setup(cv,aspect){const dpr=Math.min(window.devicePixelRatio||1,2);const w=Math.max(cv.clientWidth,200);const h=Math.round(w*aspect);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h};}
+function frame(cv,aspect,xr,yr,xs,ys,xl,yl){
+  const {c,w,h}=setup(cv,aspect);const L=52,R=12,T=12,Bm=38;
+  const X=v=>L+(v-xr[0])/(xr[1]-xr[0])*(w-L-R), Y=v=>h-Bm-(v-yr[0])/(yr[1]-yr[0])*(h-T-Bm);
+  c.font='11px "IBM Plex Mono",monospace';c.fillStyle=css('--mute');c.strokeStyle=css('--line');c.lineWidth=1;
+  c.textAlign='center';c.textBaseline='top';
+  for(let i=0;;i++){const v=xr[0]+i*xs;if(v>xr[1]+1e-9)break;const x=X(v);c.beginPath();c.moveTo(x,T);c.lineTo(x,h-Bm);c.stroke();c.fillText((v*100).toFixed(0)+'%',x,h-Bm+6);}
+  c.textAlign='right';c.textBaseline='middle';
+  for(let i=0;;i++){const v=yr[0]+i*ys;if(v>yr[1]+1e-9)break;const y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText((v*100).toFixed(0)+'%',L-6,y);}
+  c.textAlign='center';c.textBaseline='bottom';c.fillText(xl,(L+w-R)/2,h-3);
+  c.save();c.translate(4,(T+h-Bm)/2);c.rotate(-Math.PI/2);c.textBaseline='top';c.fillText(yl,0,0);c.restore();
+  const f={c,w,h,X,Y,L,R,T,B:Bm};
+  f.clip=()=>{c.save();c.beginPath();c.rect(L,T,w-L-R,h-T-Bm);c.clip();};
+  f.unclip=()=>c.restore();
+  return f;}
+function circ(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,r,0,7);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke();}}
+function txt(c,s,x,y,col,al){c.font='11px "IBM Plex Mono",monospace';c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='middle';c.fillText(s,x,y);}
+function path(f,pts){const c=f.c;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(f.X(p[0]),f.Y(p[1])):c.moveTo(f.X(p[0]),f.Y(p[1])));c.stroke();}
+function niceStep(r){for(const s of[.05,.1,.2,.25,.5,1,2,5])if(s>=r)return s;return 10;}
+function bars(cv,series,aspect){
+  const {c,w,h}=setup(cv,aspect||.55);const L=44,R=8,T=16,Bm=30;
+  let lo=0,hi=0;series.forEach(s=>s.v.forEach(x=>{lo=Math.min(lo,x);hi=Math.max(hi,x);}));
+  lo=Math.min(lo*1.2,-.1);hi=Math.max(hi*1.2,.1);
+  const step=niceStep((hi-lo)/5), Y=v=>T+(hi-v)/(hi-lo)*(h-T-Bm);
+  c.font='11px "IBM Plex Mono",monospace';c.strokeStyle=css('--line');c.fillStyle=css('--mute');c.lineWidth=1;c.textAlign='right';c.textBaseline='middle';
+  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){const y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText((v*100).toFixed(0)+'%',L-6,y);}
+  c.strokeStyle=css('--mute');c.beginPath();c.moveTo(L,Y(0));c.lineTo(w-R,Y(0));c.stroke();
+  const cw=(w-L-R)/N,k=series.length,bw=cw*.66/k;
+  for(let i=0;i<N;i++){
+    c.fillStyle=css('--mute');c.textAlign='center';c.textBaseline='top';c.fillText(NAMES[i],L+cw*(i+.5),h-Bm+8);
+    series.forEach((s,j)=>{const x=L+cw*i+cw*.17+bw*j,v=s.v[i],y0=Y(0),y1=Y(v),col=css(s.color);
+      if(s.line){c.strokeStyle=col;c.lineWidth=2;c.strokeRect(x+1,Math.min(y0,y1),bw-2,Math.abs(y1-y0));}
+      else{c.fillStyle=col;c.fillRect(x,Math.min(y0,y1),bw,Math.abs(y1-y0));}
+      if(!s.line||k===1){c.fillStyle=css('--ink');c.textAlign='center';c.textBaseline=v>=0?'bottom':'top';c.fillText((v*100).toFixed(0)+'%',x+bw/2,v>=0?Math.min(y0,y1)-3:Math.max(y0,y1)+3);}
+    });}
+}
+const runs={};
+function run(id,ms,fn){const my=(runs[id]=(runs[id]||0)+1);if(reduce){fn(1);return;}const t0=performance.now();
+  (function step(){if(runs[id]!==my)return;const k=Math.min(1,(performance.now()-t0)/ms);fn(k);if(k<1)requestAnimationFrame(step);})();}
+
+/* ---------- figure 2: two assets ---------- */
+const T2={m1:.08,s1:.10,m2:.12,s2:.20};
+function pt2(w,rho){const{m1,s1,m2,s2}=T2;const v=w*w*s1*s1+(1-w)*(1-w)*s2*s2+2*w*(1-w)*rho*s1*s2;return[Math.sqrt(Math.max(v,0)),w*m1+(1-w)*m2];}
+function gmv2(rho){const{s1,s2}=T2;const den=s1*s1+s2*s2-2*rho*s1*s2;return{w:(s2*s2-rho*s1*s2)/den,s:Math.sqrt(s1*s1*s2*s2*(1-rho*rho)/den)};}
+function update2(){
+  const rho=+$('r2rho').value,w=+$('r2w').value;
+  $('o2rho').textContent=rho.toFixed(2);$('o2w').textContent=Math.round(w*100)+'%';
+  const f=frame($('c2'),.68,[0,.26],[.04,.15],.05,.02,'Risk σp','Expected return μp');
+  f.clip();
+  [1,0,-1].forEach(r=>{const pts=[];for(let x=-.5;x<=1.5001;x+=.02)pts.push(pt2(x,r));f.c.strokeStyle=css('--mute');f.c.globalAlpha=.45;f.c.lineWidth=1.2;path(f,pts);f.c.globalAlpha=1;
+    const p=pt2(1.3,r);txt(f.c,'ρ='+(r>0?'+1':r===0?'0':'−1'),f.X(p[0])+5,f.Y(p[1])-10,css('--mute'));});
+  const pts=[];for(let x=-.5;x<=1.5001;x+=.01)pts.push(pt2(x,rho));f.c.strokeStyle=css('--teal');f.c.lineWidth=2.8;path(f,pts);
+  const g=gmv2(rho),gp=pt2(g.w,rho);circ(f.c,f.X(gp[0]),f.Y(gp[1]),6,null,css('--teal'));
+  [[1,'Asset 1'],[0,'Asset 2']].forEach(([x,n])=>{const p=pt2(x,rho);circ(f.c,f.X(p[0]),f.Y(p[1]),5,css('--blue'));txt(f.c,n,f.X(p[0])+9,f.Y(p[1])+(x?10:-10),css('--ink'));});
+  const p=pt2(w,rho);circ(f.c,f.X(p[0]),f.Y(p[1]),7,css('--amber'),css('--card'));
+  f.unclip();
+  const avg=w*T2.s1+(1-w)*T2.s2,inside=w>=0&&w<=1;
+  $('r2m').textContent=pct(p[1],2);$('r2s').textContent=pct(p[0],2);
+  $('r2a').textContent=inside?pct(avg,2):'n/a (short)';$('r2b').textContent=inside?pct(avg-p[0],2):'n/a (short)';
+  $('r2g').textContent=pct(g.w,1);$('r2gs').textContent=pct(g.s,2);
+}
+$('r2rho').addEventListener('input',update2);$('r2w').addEventListener('input',update2);
+$('b2sweep').addEventListener('click',()=>run('f2',3200,k=>{$('r2w').value=(-.5+2*k).toFixed(3);update2();}));
+$('b2gmv').addEventListener('click',()=>{const t=clamp(gmv2(+$('r2rho').value).w,-.5,1.5),s=+$('r2w').value;run('f2',900,k=>{$('r2w').value=(s+(t-s)*k).toFixed(3);update2();});});
+
+/* ---------- covariance table ---------- */
+(function(){
+  let h='<tr><th></th>'+NAMES.map(n=>'<th>'+n+'</th>').join('')+'<th>μ</th><th>σ</th></tr>';
+  for(let i=0;i<N;i++){h+='<tr><th style="text-align:left">'+NAMES[i]+'</th>';
+    for(let j=0;j<N;j++){const v=SIG[i][j]*1e4,a=Math.min(1,SIG[i][j]/.0324);h+='<td style="background:color-mix(in srgb,var(--teal) '+Math.round(a*45)+'%,transparent)">'+v.toFixed(0)+'</td>';}
+    h+='<td>'+pct(MU[i],0)+'</td><td>'+pct(SG[i],0)+'</td></tr>';}
+  $('sigtab').innerHTML=h;
+})();
+
+/* ---------- shared frontier drawing ---------- */
+const FX=[0,.30],FY=[0,.13];
+const frontierFrame=cv=>frame(cv,.72,FX,FY,.05,.02,'Risk σp (standard deviation)','Expected return μp');
+function drawFrontier(f,upto){
+  const c=f.c,y0=FY[0],y1=y0+(FY[1]-y0)*upto;f.clip();c.lineWidth=2.6;c.strokeStyle=css('--teal');
+  const seg=(a,b)=>{const pts=[];for(let m=a;m<=b+1e-12;m+=.0005)pts.push([fs(m),m]);path(f,pts);};
+  c.setLineDash([5,4]);c.globalAlpha=.6;seg(y0,Math.min(MG,y1));c.setLineDash([]);c.globalAlpha=1;
+  if(y1>MG)seg(MG,y1);f.unclip();return[fs(y1),y1];}
+const OFF=[[0,-9,'center'],[9,10,'left'],[9,-7,'left'],[9,0,'left']];
+function drawAssets(f){NAMES.forEach((n,i)=>{const x=f.X(SG[i]),y=f.Y(MU[i]);circ(f.c,x,y,4.5,css('--blue'));txt(f.c,n,x+OFF[i][0],y+OFF[i][1],css('--ink'),OFF[i][2]);});}
+function drawGMV(f){const x=f.X(fs(MG)),y=f.Y(MG);circ(f.c,x,y,6,css('--amber'),css('--card'));txt(f.c,'min variance',x+10,y+4,css('--amber'));}
+
+/* ---------- figure 4: cloud + frontier ---------- */
+const CLOUD=[];(function(){let s=12345;const rnd=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+  for(let i=0;i<2600;i++){const k=i%2?1:3;const e=[0,0,0,0].map(()=>Math.pow(-Math.log(1-rnd()),k));const t=e.reduce((a,b)=>a+b);const w=e.map(x=>x/t);const[m,sd]=stats(w);CLOUD.push([sd,m]);}})();
+let p4=2;
+function draw4(){
+  const f=frontierFrame($('c4')),c=f.c;f.clip();c.fillStyle=css('--blue');c.globalAlpha=.3;
+  const k=Math.floor(CLOUD.length*Math.min(p4,1));for(let i=0;i<k;i++){c.fillRect(f.X(CLOUD[i][0])-1,f.Y(CLOUD[i][1])-1,2.2,2.2);}
+  c.globalAlpha=1;f.unclip();
+  if(p4>1){const head=drawFrontier(f,clamp(p4-1,0,1));if(p4<2){f.clip();circ(c,f.X(head[0]),f.Y(head[1]),5,css('--teal'));f.unclip();}}
+  drawAssets(f);if(p4>=2)drawGMV(f);}
+function replay4(){run('f4',3600,k=>{p4=2*k;draw4();});}
+$('b4').addEventListener('click',replay4);
+
+/* ---------- figure 5: risk aversion ---------- */
+const gam=()=>2*Math.pow(15,+$('r5').value/100);
+function update5(){
+  const g=gam();$('o5').textContent=g.toFixed(1);
+  const lam=(A-g)/C,w=SIM.map((x,i)=>(x-lam*SI1[i])/g),[m,s]=stats(w),ce=m-g/2*s*s;
+  const f=frontierFrame($('c5')),c=f.c;drawFrontier(f,1);
+  f.clip();c.strokeStyle=css('--amber');c.lineWidth=1.8;c.setLineDash([6,4]);
+  const pts=[];for(let sd=0;sd<=FX[1]+1e-9;sd+=.004)pts.push([sd,ce+g/2*sd*sd]);path(f,pts);c.setLineDash([]);f.unclip();
+  drawAssets(f);circ(c,f.X(s),f.Y(m),7,css('--amber'),css('--card'));
+  $('r5m').textContent=pct(m,2);$('r5s').textContent=pct(s,2);$('r5c').textContent=pct(ce,2);
+  bars($('c5b'),[{v:w,color:'--teal'}],.5);}
+$('r5').addEventListener('input',update5);
+
+/* ---------- figure 6: tangency and CML ---------- */
+const RFMAX=Math.floor((MG-.004)*1000);$('r6f').max=RFMAX;
+function update6(){
+  const rf=+$('r6f').value/1000,x=+$('r6x').value/100;$('o6f').textContent=pct(rf,1);$('o6x').textContent=Math.round(x*100)+'%';
+  const t=tang(MU,rf),[mt,st]=stats(t.w),S=(mt-rf)/st;
+  const f=frontierFrame($('c6')),c=f.c;drawFrontier(f,1);f.clip();c.strokeStyle=css('--amber');c.lineWidth=2.4;
+  path(f,[[0,rf],[st,mt]]);c.setLineDash([6,4]);path(f,[[st,mt],[FX[1],rf+S*FX[1]]]);c.setLineDash([]);f.unclip();
+  drawAssets(f);circ(c,f.X(0),f.Y(rf),5,css('--ink'));txt(c,'rₓ',f.X(0)+9,f.Y(rf)-8,css('--ink'));
+  circ(c,f.X(st),f.Y(mt),7,css('--amber'),css('--card'));txt(c,'tangency',f.X(st)+10,f.Y(mt)+12,css('--amber'));
+  const my=[x*st,rf+x*(mt-rf)];circ(c,f.X(my[0]),f.Y(my[1]),6,css('--ink'),css('--card'));
+  $('r6S').textContent=S.toFixed(3);$('r6t').textContent=pct(mt,1)+' / '+pct(st,1);$('r6m').textContent=pct(my[1],2);$('r6s').textContent=pct(my[0],2);$('r6c').textContent=Math.round((1-x)*100)+'%';
+  bars($('c6b'),[{v:t.w,color:'--teal'}],.5);}
+$('r6f').addEventListener('input',update6);$('r6x').addEventListener('input',update6);
+
+/* ---------- figure 7: estimation error ---------- */
+let Z=[1.1,-.9,-.7,1.0];
+const randn=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());};
+function update7(){
+  const nz=+$('r7n').value/1000,dl=+$('r7s').value/100,rf=.02;
+  $('o7n').textContent=pct(nz,1);$('o7s').textContent=Math.round(dl*100)+'%';
+  const mh=MU.map((m,i)=>m+Z[i]*nz),mean=mh.reduce((a,b)=>a+b)/N,ms=mh.map(m=>(1-dl)*m+dl*mean);
+  const tr=tang(MU,rf).w,es=tang(ms,rf),w=es.w;
+  const shp=v=>{const[m,s]=stats(v);return(m-rf)/s;};
+  bars($('c7'),[{v:tr,line:true,color:'--ink'},{v:w,color:'--amber'}],.62);
+  $('r7t').textContent=pct(w.reduce((a,x,i)=>a+Math.abs(x-tr[i]),0),0);
+  $('r7g').textContent=pct(w.reduce((a,x)=>a+Math.abs(x),0),0);
+  $('r7a').textContent=shp(tr).toFixed(3);$('r7b').textContent=es.d>.5?shp(w).toFixed(3):'degenerate';}
+$('r7n').addEventListener('input',update7);$('r7s').addEventListener('input',update7);
+$('b7').addEventListener('click',()=>{const from=Z.slice(),to=[randn(),randn(),randn(),randn()];run('f7',600,k=>{Z=from.map((z,i)=>z+(to[i]-z)*k);update7();});});
+
+/* ---------- copy button ---------- */
+$('bcopy').addEventListener('click',()=>{const t=$('code').textContent;
+  try{navigator.clipboard.writeText(t).then(()=>{$('copied').textContent='Copied';},()=>{$('copied').textContent='Select the code and copy it by hand';});}
+  catch(e){$('copied').textContent='Select the code and copy it by hand';}});
+
+/* ---------- boot ---------- */
+function redraw(){update2();draw4();update5();update6();update7();}
+redraw();
+let rt=0;const later=()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw);};
+window.addEventListener('resize',later);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',later);
+new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();replay4();}},{threshold:.5});io.observe($('c4'));}
+try{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});}catch(e){}
+})();
+</script>
+</body>
+</html>
