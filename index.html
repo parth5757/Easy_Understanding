@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore interactive, easy-to-understand lessons in machine learning, deep learning, maths, and more.">
+  <title>Easy Understanding — Interactive Learning Library</title>
+  <style>
+    :root{--ink:#17243b;--muted:#60708a;--blue:#3459d4;--purple:#7048c8;--border:#dfe6f1;--bg:#f4f7fc}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    .page{width:min(1120px,calc(100% - 32px));margin:auto;padding:34px 0 56px}
+    .hero{padding:clamp(25px,6vw,56px);border:1px solid #dfe5fb;border-radius:24px;background:radial-gradient(ellipse at 90% 10%,#dcd7ff 0,transparent 34%),linear-gradient(135deg,#fff 10%,#f0f3ff 100%);box-shadow:0 16px 42px #233c6810}
+    .eyebrow{display:inline-block;padding:6px 12px;border-radius:999px;color:#394ba8;background:#e8ebff;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+    h1{max-width:760px;margin:18px 0 12px;font-size:clamp(2.4rem,7vw,4.7rem);line-height:1.03;letter-spacing:-.055em}
+    .hero p{max-width:670px;margin:0;color:#4c5c76;font-size:clamp(1.02rem,2vw,1.18rem)}
+    .toolbar{display:grid;gap:14px;margin:26px 0 24px}
+    .search{width:100%;min-height:54px;padding:12px 16px;border:1px solid var(--border);border-radius:14px;background:white;color:var(--ink);font:inherit;box-shadow:0 5px 18px #17203308}
+    .search:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #f0ab39;outline-offset:3px}
+    .filters{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin}
+    .filter{flex:0 0 auto;padding:8px 13px;border:1px solid var(--border);border-radius:999px;color:#42516a;background:white;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+    .filter[aria-pressed=true]{border-color:var(--blue);color:white;background:var(--blue)}
+    .library-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}
+    .library-heading h2{margin:0;font-size:clamp(1.4rem,3vw,1.8rem);letter-spacing:-.025em}
+    #result-count{margin:0;color:var(--muted);font-size:.92rem}
+    .category{margin:17px 0;padding:clamp(18px,3vw,27px);border:1px solid var(--border);border-radius:19px;background:white;box-shadow:0 7px 25px #233c6808}
+    .category-head{display:flex;align-items:start;justify-content:space-between;gap:14px;margin-bottom:17px}
+    .category-head h3{margin:0;font-size:1.27rem;letter-spacing:-.02em}
+    .category-head p{margin:4px 0 0;color:var(--muted);font-size:.94rem}
+    .count{flex:0 0 auto;padding:4px 9px;border-radius:999px;color:#475b93;background:#eef1fc;font-size:.8rem;font-weight:800}
+    .topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:13px}
+    .topic{min-height:145px;padding:17px;border:1px solid #e3e9f3;border-radius:14px;background:#fbfcff;transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+    .topic:hover{transform:translateY(-2px);border-color:#c5d0ef;box-shadow:0 8px 20px #233c680d}
+    .topic-label{display:inline-block;margin-bottom:8px;color:var(--purple);font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    .topic h4{margin:0;color:#254bb2;font-size:1.08rem;line-height:1.35}
+    .topic h4 a{color:inherit;text-decoration:none;text-underline-offset:3px}
+    .topic h4 a:hover{text-decoration:underline}
+    .topic p{margin:8px 0 0;color:#53627a;font-size:.92rem}
+    .empty-category,.no-results{padding:16px;border:1px dashed #d8e0ed;border-radius:12px;color:var(--muted);background:#fafbfe;font-size:.92rem}
+    .math-subtopics{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+    .math-subtopics span{padding:4px 9px;border:1px solid #e3e8f2;border-radius:999px;color:#596a84;background:white;font-size:.79rem}
+    .no-results{margin:12px 0;padding:24px;text-align:center}
+    footer{margin-top:26px;color:var(--muted);font-size:.88rem;text-align:center}
+    @media(max-width:560px){.page{padding-top:16px}.hero{border-radius:19px}.category-head{align-items:center}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="eyebrow">An interactive learning library</span>
+      <h1>Big ideas, made easier to understand.</h1>
+      <p>Explore visual explanations and hands-on lessons. Search by topic or choose a subject to find a page.</p>
+    </header>
+    <section class="toolbar" aria-label="Find a lesson">
+      <input class="search" id="search" type="search" aria-label="Search lessons" placeholder="Search topics, keywords, or subjects..." autocomplete="off">
+      <nav class="filters" id="filters" aria-label="Filter by subject"></nav>
+    </section>
+    <div class="library-heading"><h2>Explore the library</h2><p id="result-count" aria-live="polite"></p></div>
+    <div id="categories"></div>
+    <p class="no-results" id="no-results" hidden>No lessons match that search. Try another word or choose a different subject.</p>
+    <footer>New lessons can be added to their subject in the <code>topics</code> list inside this page.</footer>
+  </main>
+  <script>
+    'use strict';
+    const categories=[
+      {id:'machine-learning',name:'Machine Learning',description:'Models that learn patterns from data.'},
+      {id:'deep-learning',name:'Deep Learning',description:'Neural networks, their building blocks, and how they learn.'},
+      {id:'nlp',name:'Natural Language Processing',description:'How computers work with human language.'},
+      {id:'maths',name:'Maths',description:'The ideas and tools behind problem-solving and machine learning.',subtopics:['Probability','Algebra','Calculus','More maths']},
+      {id:'finance',name:'Finance',description:'Clear explanations of finance concepts.'},
+      {id:'quant-finance',name:'Quant Finance',description:'Mathematical and data-driven ideas in finance.'},
+      {id:'dsa',name:'Data Structures & Algorithms',description:'Visual guides to core computer science concepts.'}
+    ];
+    const topics=[
+      {
+        title:'From Logits to Probabilities: Softmax Terms',
+        category:'machine-learning',
+        subtopic:'Logistic Regression · Softmax',
+        description:'See how logits become probabilities through exponentiation and normalization, with sliders to experiment.',
+        href:'Machine%20Learning/Logistic_Regression/Evolution/softmax_terms_visual_guide.html',
+        keywords:'logistic regression softmax exponential normalize'
+      },
+      {
+        title:'Where Do Neural Network Logits Come From?',
+        category:'deep-learning',
+        subtopic:'Neural Networks',
+        description:'Follow inputs through neurons, activations, and an output layer to see how a network creates logits.',
+        href:'Deep%20Learning/Neural%20Network/neural_network_logits.html',
+        keywords:'neural network neuron weights bias relu classification'
+      }
+    ];
+    const categoriesElement=document.getElementById('categories');
+    const filtersElement=document.getElementById('filters');
+    const searchElement=document.getElementById('search');
+    const countElement=document.getElementById('result-count');
+    const noResultsElement=document.getElementById('no-results');
+    let activeCategory='all';
+
+    function element(tag,className,text){
+      const node=document.createElement(tag);
+      if(className)node.className=className;
+      if(text!==undefined)node.textContent=text;
+      return node;
+    }
+
+    function makeTopicCard(topic){
+      const card=element('article','topic');
+      card.append(element('span','topic-label',topic.subtopic));
+      const heading=element('h4');
+      const link=element('a','',topic.title);
+      link.href=topic.href;
+      heading.append(link);
+      card.append(heading,element('p','',topic.description));
+      return card;
+    }
+
+    function renderFilters(){
+      [{id:'all',name:'All topics'},...categories].forEach(category=>{
+        const button=element('button','filter',category.name);
+        button.type='button';
+        button.dataset.category=category.id;
+        button.setAttribute('aria-pressed',String(activeCategory===category.id));
+        filtersElement.append(button);
+      });
+      filtersElement.addEventListener('click',event=>{
+        const button=event.target.closest('button[data-category]');
+        if(!button)return;
+        activeCategory=button.dataset.category;
+        filtersElement.querySelectorAll('button').forEach(filter=>
+          filter.setAttribute('aria-pressed',String(filter.dataset.category===activeCategory))
+        );
+        renderTopics();
+      });
+    }
+
+    function renderTopics(){
+      const query=searchElement.value.trim().toLowerCase();
+      let visibleCount=0;
+      let visibleCategoryCount=0;
+      categoriesElement.replaceChildren();
+      categories.forEach(category=>{
+        const categoryTopics=topics.filter(topic=>{
+          const searchable=`${topic.title} ${topic.subtopic} ${topic.description} ${topic.keywords||''} ${category.name}`.toLowerCase();
+          return topic.category===category.id&&searchable.includes(query);
+        });
+        const selected=activeCategory==='all'||activeCategory===category.id;
+        if(!selected||(query&&categoryTopics.length===0))return;
+        visibleCategoryCount++;
+        visibleCount+=categoryTopics.length;
+        const section=element('section','category');
+        const header=element('div','category-head');
+        const headingGroup=element('div');
+        headingGroup.append(element('h3','',category.name),element('p','',category.description));
+        header.append(headingGroup,element('span','count',`${categoryTopics.length} ${categoryTopics.length===1?'lesson':'lessons'}`));
+        section.append(header);
+        if(categoryTopics.length){
+          const grid=element('div','topic-grid');
+          categoryTopics.forEach(topic=>grid.append(makeTopicCard(topic)));
+          section.append(grid);
+        }else{
+          const empty=element('div','empty-category','Lessons for this subject will appear here as they are added.');
+          if(category.subtopics){
+            const subtopics=element('div','math-subtopics');
+            category.subtopics.forEach(name=>subtopics.append(element('span','',name)));
+            empty.append(subtopics);
+          }
+          section.append(empty);
+        }
+        categoriesElement.append(section);
+      });
+      countElement.textContent=`${visibleCount} ${visibleCount===1?'lesson':'lessons'}${query?' found':' available'}`;
+      noResultsElement.hidden=visibleCategoryCount>0;
+    }
+
+    renderFilters();
+    renderTopics();
+    searchElement.addEventListener('input',renderTopics);
+  </script>
+</body>
+</html>
