@@ -66,14 +66,19 @@
     const categories=[
       {id:'machine-learning',name:'Machine Learning',description:'Models that learn patterns from data.'},
       {id:'deep-learning',name:'Deep Learning',description:'Neural networks, their building blocks, and how they learn.'},
-      {id:'Research-Paper', name: 'Research Paper', description:'Research Paper understanding.'},
+      {id:'Research-Paper', name: 'Research Paper', description:'Research Paper understanding.', subtopics:['Porfolio Optimization', 'IRL_PO']},
       {id:'nlp',name:'Natural Language Processing',description:'How computers work with human language.'},
       {id:'maths',name:'Maths',description:'The ideas and tools behind problem-solving and machine learning.',subtopics:['Probability','Algebra','Calculus','More maths']},
-      {id:'finance',name:'Finance',description:'Clear explanations of finance concepts.'},
+      {id:'finance',name:'Finance',description:'Clear explanations of finance concepts.', subtopics:['Porfolio Optimization']},
       {id:'quant-finance',name:'Quant Finance',description:'Mathematical and data-driven ideas in finance.'},
       {id:'dsa',name:'Data Structures & Algorithms',description:'Visual guides to core computer science concepts.'}
     ];
     const topics=[
+
+
+      // Machine Learning
+
+
       {
         title:'From Logits to Probabilities: Softmax Terms',
         category:'machine-learning',
@@ -90,6 +95,11 @@
         href:'Machine%20Learning/Logistic_Regression/Evolution/log_softmax_interactive.html',
         keywords:'logistic regression log softmax'
       },
+      
+      
+      // Deep Learning
+      
+
       {
         title:'Where Do Neural Network Logits Come From?',
         category:'deep-learning',
@@ -98,10 +108,27 @@
         href:'Deep%20Learning/Neural%20Network/neural_network_logits.html',
         keywords:'neural network neuron weights bias relu classification'
       },
+      
+      // Research Paper
+
+
+      {
+        title:'Enhancing Portfolio Optimization via Heuristic-Guided Inverse Reinforcement Learning with Multi-Objective Reward and Graph-based Policy Learning',
+        category:'Research-Paper',
+        subtopic:'IRL_PO',
+        description:'Follow inputs through neurons, activations, and an output layer to see how a network creates logits.',
+        href:'Research_Paper/IRL_PO/smartfolio_interactive_paper.html',
+        keywords:'neural network neuron weights bias relu classification'
+      },
+
+
+      // Finance
+      
+      
       {
         title:'The mean-variance model',
-        category:'deep-learning',
-        subtopic:'Neural Networks',
+        category:'finance',
+        subtopic:'Porfolio Optimization',
         description:'Portfolio theory · Markowitz 1952 The mean-variance model',
         href:'Finance/Portfolio_Optimization/Mean-variance model.html',
         keywords:'neural network neuron weights bias relu classification'

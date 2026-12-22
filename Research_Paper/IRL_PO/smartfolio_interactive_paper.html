@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartFolio (IJCAI-25) — Interactive Visual Paper Masterclass</title>
+  <style>
+    /* ==========================================================================
+       100% SELF-CONTAINED DESIGN SYSTEM (WORKS IN ANY BROWSER & OFFLINE)
+       ========================================================================== */
+    html[data-theme="dark"] {
+      --sf-bg: #0b1020;
+      --sf-bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
+                    radial-gradient(900px 500px at 90% 0%, rgba(16, 185, 129, 0.12), transparent 55%),
+                    #0b1020;
+      --sf-surface: #131b31;
+      --sf-surface-2: #192340;
+      --sf-surface-3: #0f1629;
+      --sf-border: rgba(148, 163, 184, 0.18);
+      --sf-border-strong: rgba(99, 102, 241, 0.45);
+      --sf-text: #f1f5f9;
+      --sf-muted: #94a3b8;
+      --sf-primary: #6366f1;
+      --sf-primary-soft: rgba(99, 102, 241, 0.16);
+      --sf-cyan: #06b6d4;
+      --sf-cyan-soft: rgba(6, 182, 212, 0.15);
+      --sf-emerald: #10b981;
+      --sf-emerald-soft: rgba(16, 185, 129, 0.15);
+      --sf-amber: #f59e0b;
+      --sf-amber-soft: rgba(245, 158, 11, 0.16);
+      --sf-rose: #f43f5e;
+      --sf-rose-soft: rgba(244, 63, 94, 0.16);
+      --sf-violet: #a855f7;
+      --sf-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+      --sf-grid: rgba(148, 163, 184, 0.12);
+    }
+
+    html[data-theme="light"] {
+      --sf-bg: #f4f7fb;
+      --sf-bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(99, 102, 241, 0.10), transparent 60%),
+                    radial-gradient(900px 500px at 90% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
+                    #f4f7fb;
+      --sf-surface: #ffffff;
+      --sf-surface-2: #f1f5f9;
+      --sf-surface-3: #e8eef7;
+      --sf-border: rgba(15, 23, 42, 0.12);
+      --sf-border-strong: rgba(79, 70, 229, 0.45);
+      --sf-text: #0f172a;
+      --sf-muted: #475569;
+      --sf-primary: #4f46e5;
+      --sf-primary-soft: rgba(79, 70, 229, 0.11);
+      --sf-cyan: #0891b2;
+      --sf-cyan-soft: rgba(8, 145, 178, 0.11);
+      --sf-emerald: #059669;
+      --sf-emerald-soft: rgba(5, 150, 105, 0.11);
+      --sf-amber: #d97706;
+      --sf-amber-soft: rgba(217, 119, 6, 0.12);
+      --sf-rose: #e11d48;
+      --sf-rose-soft: rgba(225, 29, 72, 0.11);
+      --sf-violet: #7c3aed;
+      --sf-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.10);
+      --sf-grid: rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--sf-bg-grad);
+      background-color: var(--sf-bg);
+      color: var(--sf-text);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    code, .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    .app-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    /* Surfaces & Cards */
+    .card {
+      background: var(--sf-surface);
+      border: 1px solid var(--sf-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--sf-shadow);
+    }
+    .subcard {
+      background: var(--sf-surface-2);
+      border: 1px solid var(--sf-border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .codebox {
+      background: var(--sf-surface-3);
+      border: 1px solid var(--sf-border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .callout {
+      background: linear-gradient(90deg, var(--sf-primary-soft), transparent);
+      border-left: 4px solid var(--sf-primary);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+    .callout-emerald {
+      background: linear-gradient(90deg, var(--sf-emerald-soft), transparent);
+      border-left: 4px solid var(--sf-emerald);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+    .callout-amber {
+      background: linear-gradient(90deg, var(--sf-amber-soft), transparent);
+      border-left: 4px solid var(--sf-amber);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .split-5-7 { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: start; }
+    .split-7-5 { display: grid; grid-template-columns: 7fr 5fr; gap: 18px; align-items: start; }
+    .split-6-6 { display: grid; grid-template-columns: 6fr 6fr; gap: 18px; align-items: start; }
+
+    @media (max-width: 960px) {
+      .grid-3, .grid-4, .grid-5, .split-5-7, .split-7-5, .split-6-6 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Flex helpers */
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .stack-sm > * + * { margin-top: 8px; }
+    .stack-md > * + * { margin-top: 14px; }
+    .stack-lg > * + * { margin-top: 20px; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-primary { background: var(--sf-primary-soft); color: var(--sf-primary); border: 1px solid var(--sf-border-strong); }
+    .pill-emerald { background: var(--sf-emerald-soft); color: var(--sf-emerald); border: 1px solid rgba(16,185,129,0.35); }
+    .pill-rose    { background: var(--sf-rose-soft); color: var(--sf-rose); border: 1px solid rgba(244,63,94,0.35); }
+    .pill-amber   { background: var(--sf-amber-soft); color: var(--sf-amber); border: 1px solid rgba(245,158,11,0.35); }
+    .pill-cyan    { background: var(--sf-cyan-soft); color: var(--sf-cyan); border: 1px solid rgba(6,182,212,0.35); }
+
+    /* Buttons & Navigation Tabs */
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--sf-border);
+      background: var(--sf-surface-2);
+      color: var(--sf-text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      border-color: var(--sf-primary);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .tab-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 2px;
+      scrollbar-width: thin;
+    }
+    .nav-tab {
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--sf-border);
+      background: var(--sf-surface-2);
+      color: var(--sf-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .nav-tab:hover {
+      color: var(--sf-text);
+      border-color: var(--sf-primary);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--sf-surface-3);
+      border: 1px solid var(--sf-border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--sf-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.5);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--sf-border);
+      background: var(--sf-surface-3);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    th {
+      padding: 10px 12px;
+      color: var(--sf-muted);
+      font-weight: 700;
+      border-bottom: 1px solid var(--sf-border);
+      background: var(--sf-surface-2);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--sf-border);
+      white-space: nowrap;
+    }
+    tr.highlight-row {
+      background: var(--sf-primary-soft);
+      font-weight: 700;
+    }
+    tr.clickable-row { cursor: pointer; transition: background 0.15s; }
+    tr.clickable-row:hover { background: rgba(99, 102, 241, 0.10); }
+
+    /* Algorithm 1 Code Lines */
+    .alg-line {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--sf-muted);
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+      white-space: pre-wrap;
+    }
+    .alg-line.active {
+      background: var(--sf-primary-soft);
+      color: var(--sf-text);
+      font-weight: 700;
+      border-left-color: var(--sf-primary);
+    }
+
+    /* Formula Display */
+    .formula {
+      background: var(--sf-surface-3);
+      border: 1px solid var(--sf-border-strong);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13px;
+      color: var(--sf-text);
+      display: inline-block;
+    }
+
+    /* Progress Bar */
+    .prog-track {
+      width: 110px;
+      height: 9px;
+      background: var(--sf-surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--sf-border);
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcards */
+    .flashcard {
+      cursor: pointer;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .flashcard:hover {
+      transform: translateY(-3px);
+      border-color: var(--sf-primary);
+    }
+    .flashcard.flipped {
+      background: linear-gradient(145deg, var(--sf-primary-soft), var(--sf-surface-2));
+      border-color: var(--sf-primary);
+    }
+
+    /* Hidden utility */
+    .hidden { display: none !important; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 24, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--sf-border-strong);
+      background: var(--sf-surface-3);
+      color: var(--sf-text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    h1 { font-size: 22px; margin: 0; line-height: 1.3; letter-spacing: -0.01em; }
+    h2 { font-size: 17px; margin: 0; line-height: 1.35; }
+    h3 { font-size: 14.5px; margin: 0; }
+    p  { margin: 0; }
+    .muted { color: var(--sf-muted); }
+    .text-primary { color: var(--sf-primary); }
+    .text-emerald { color: var(--sf-emerald); }
+    .text-rose    { color: var(--sf-rose); }
+    .text-amber   { color: var(--sf-amber); }
+    .text-cyan    { color: var(--sf-cyan); }
+
+    /* Accordion details */
+    details.walk-item {
+      background: var(--sf-surface-2);
+      border: 1px solid var(--sf-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    details.walk-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.walk-item[open] {
+      border-color: var(--sf-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap stack-lg">
+
+    <!-- ====================================================================
+         TOP HERO HEADER & STICKY MODULE BAR
+         ==================================================================== -->
+    <header class="card stack-md">
+      <div class="row-between">
+        <div class="row-wrap">
+          <span class="pill pill-primary">IJCAI-25 • AI4Tech Track (pp. 9483–9491)</span>
+          <span class="pill pill-emerald">Repo: SmartFolio</span>
+          <span class="pill pill-cyan">Interactive Paper Masterclass</span>
+        </div>
+        <div class="row-wrap">
+          <span class="muted" style="font-size:12px;">Modules Explored:</span>
+          <div class="prog-track"><div id="progFill" class="prog-fill" style="width:14.3%"></div></div>
+          <span id="progLabel" class="mono" style="font-weight:700;font-size:12px;">1 / 7</span>
+          <button class="btn" onclick="openModal()" title="Search every symbol, formula, model & citation">🔍 Symbol &amp; Citation Index</button>
+          <button id="themeBtn" class="btn" onclick="toggleTheme()">☀️ Light Mode</button>
+        </div>
+      </div>
+
+      <div class="stack-sm">
+        <h1>Enhancing Portfolio Optimization via Heuristic-Guided Inverse Reinforcement Learning with Multi-Objective Reward and Graph-based Policy Learning</h1>
+        <p class="muted" style="font-size:13px;">
+          <strong style="color:var(--sf-text)">Authors:</strong> Wenyi Zhang<sup>1</sup>, Renjun Jia<sup>2</sup>, Yanhao Wang<sup>1</sup>, Dawei Cheng<sup>2</sup>, Minghao Zhao<sup>1*</sup> (Corresponding), Cen Chen<sup>1</sup> &nbsp;•&nbsp;
+          <sup>1</sup>East China Normal University &amp; <sup>2</sup>Tongji University, Shanghai &nbsp;•&nbsp;
+          <span class="mono">NSFC Grant 62202169 &amp; Shanghai Sailing 23YF1410600</span>
+        </p>
+      </div>
+
+      <div class="callout" style="font-size:13px;">
+        <strong class="text-primary">30-Second Core Intuition ("Why SmartFolio Works"):</strong>
+        Traditional RL traders fail because hand-crafted rewards chase risky momentum and MLPs ignore how stocks co-crash across sectors.
+        <strong>SmartFolio</strong> solves this in 3 steps:
+        <strong>(1)</strong> A <em>Greedy Heuristic Rule Generator</em> (Alg. 1) creates diversified, low-correlation "synthetic expert" portfolios;
+        <strong>(2)</strong> <em>MaxEnt Inverse RL</em> learns a 4-objective adaptive reward network from those demonstrations; and
+        <strong>(3)</strong> A <em>3-Graph Hierarchical Attention Policy (HGAT)</em> + <em>PPO</em> outputs optimal stock weights that ride Bull trends and auto-hedge Bear crashes!
+      </div>
+
+      <nav class="tab-strip">
+        <button class="nav-tab active" data-tab="sec1">1. Intro, MPT &amp; Related Work</button>
+        <button class="nav-tab" data-tab="sec2">2. Fig. 2 Blueprint &amp; Alg. 1 Simulator</button>
+        <button class="nav-tab" data-tab="sec3">3. 4-Objective Reward &amp; MaxEntIRL</button>
+        <button class="nav-tab" data-tab="sec4">4. HGAT 3-Graph Policy Studio</button>
+        <button class="nav-tab" data-tab="sec5">5. Benchmarks (16 Models) &amp; Ablation</button>
+        <button class="nav-tab" data-tab="sec6">6. Bull vs. Bear Regime Heatmaps</button>
+        <button class="nav-tab" data-tab="sec7">7. Line-by-Line Digest, Cards &amp; Quiz</button>
+      </nav>
+    </header>
+
+    <!-- ====================================================================
+         TAB 1: ABSTRACT, INTRO, INTERACTIVE FIGURE 1 & RELATED WORK
+         ==================================================================== -->
+    <section id="sec1" class="tab-pane stack-lg">
+
+      <!-- 3 Columns: Fundamental Challenges -> RL Failures -> SmartFolio Pillars -->
+      <div class="grid-3">
+        <div class="card stack-md">
+          <div class="row-between">
+            <span class="pill pill-cyan">Page 1 • The 3 Core Challenges</span>
+            <span class="mono muted" style="font-size:11.5px;">Section 1</span>
+          </div>
+          <h3>Why Portfolio Optimization Is Hard</h3>
+          <div class="stack-sm" style="font-size:12.8px;">
+            <div class="subcard">
+              <strong>1. Risk-Return Under Uncertainty</strong>
+              <p class="muted">Balancing expected profit against volatility in non-stationary markets <em>[Markowitz, 1952]</em>.</p>
+            </div>
+            <div class="subcard">
+              <strong>2. Domain Knowledge Integration</strong>
+              <p class="muted">Translating financial wisdom (industry caps, correlation hedging) into neural policies <em>[Brandt, 2010]</em>.</p>
+            </div>
+            <div class="subcard">
+              <strong>3. Nonlinear Interdependencies</strong>
+              <p class="muted">Capturing asymmetric, regime-shifting stock co-movements under ambiguity <em>[Pflug et al., 2012]</em>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="row-between">
+            <span class="pill pill-rose">Page 1–2 • 3 Flaws of Standard RL</span>
+            <span class="mono muted" style="font-size:11.5px;">Why Baselines Crash</span>
+          </div>
+          <h3>Why Conventional RL Fails in Finance</h3>
+          <div class="stack-sm" style="font-size:12.8px;">
+            <div class="subcard">
+              <strong class="text-rose">1. Brittle Manual Rewards</strong>
+              <p class="muted">Hand-designed scalar rewards miss momentum <em>[Jegadeesh &amp; Titman, 1993]</em> and regime-dependent correlation spikes <em>[Longin &amp; Solnik, 2001]</em>.</p>
+            </div>
+            <div class="subcard">
+              <strong class="text-rose">2. Sector Over-Concentration</strong>
+              <p class="muted">Standard RL piles into one booming sector, violating risk-parity &amp; diversification rules <em>[Roncalli, 2013]</em>.</p>
+            </div>
+            <div class="subcard">
+              <strong class="text-rose">3. Microstructure Blindness</strong>
+              <p class="muted">Fully-connected MLPs ignore market topology <em>[Aste et al., 2010]</em>, failing in Black Swans <em>[Taleb, 2010]</em> like the 2020 COVID-19 crash <em>[Baker, 2020]</em>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="row-between">
+            <span class="pill pill-emerald">Page 2 • SmartFolio's 3 Innovations</span>
+            <span class="mono muted" style="font-size:11.5px;">Our Solution</span>
+          </div>
+          <h3>How SmartFolio Bridges Finance &amp; AI</h3>
+          <div class="stack-sm" style="font-size:12.8px;">
+            <div class="subcard">
+              <strong class="text-emerald">1. Heuristic Synthetic Experts</strong>
+              <p class="muted">Formalizes sector caps &amp; momentum-correlation rules <em>[Moskowitz et al., 2012]</em> to cure IRL expert data scarcity <em>[Ng &amp; Russell, 2000; Buehler et al., 2019]</em>.</p>
+            </div>
+            <div class="subcard">
+              <strong class="text-emerald">2. 4-Way Adaptive Reward</strong>
+              <p class="muted">Balances Return, Sector Entropy <em>[Koumou, 2020]</em>, Momentum <em>[Geczy &amp; Samonov, 2016]</em> &amp; Correlation Penalty <em>[Buraschi et al., 2010]</em> via Lagrangian duality.</p>
+            </div>
+            <div class="subcard">
+              <strong class="text-emerald">3. Heterogeneous Graph Policy</strong>
+              <p class="muted">Encodes Sector + Signed Correlation graphs with Hierarchical Multi-Head Attention + Residual feature fusion.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE FIGURE 1 & MPT VARIANCE DECOMPOSITION SIMULATOR -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-primary">Interactive Figure 1 &amp; Page 1 Equation Lab</span>
+            <h2 style="margin-top:6px;">How Heuristic Diversification Compresses Portfolio Variance</h2>
+          </div>
+          <div class="formula">
+            σ<sub>p</sub><sup>2</sup> = (1 / N) · σ̄<sup>2</sup> + (1 − 1 / N) · ρ̄ · σ<sup>2</sup>
+          </div>
+        </div>
+
+        <div class="split-5-7">
+          <!-- Sliders & Exact Term Readouts -->
+          <div class="subcard stack-md">
+            <div>
+              <div class="row-between" style="font-size:12.5px;margin-bottom:5px;">
+                <strong>Number of Constituent Assets (N):</strong>
+                <span id="mptNLabel" class="mono text-primary" style="font-weight:700;">15 stocks</span>
+              </div>
+              <input id="mptN" type="range" min="1" max="40" value="15" oninput="drawMPT()" />
+              <p class="muted" style="font-size:11.8px;margin-top:3px;">Dilutes idiosyncratic term <code>(1/N)·σ̄²</code> as N grows.</p>
+            </div>
+
+            <div>
+              <div class="row-between" style="font-size:12.5px;margin-bottom:5px;">
+                <strong>Avg. Idiosyncratic Variance (σ̄²):</strong>
+                <span id="mptIdioLabel" class="mono" style="font-weight:700;">0.36</span>
+              </div>
+              <input id="mptIdio" type="range" min="10" max="60" value="36" oninput="drawMPT()" />
+              <p class="muted" style="font-size:11.8px;margin-top:3px;">Asset-specific risk; compressed by Industry Diversification <em>[Ang et al., 2009]</em>.</p>
+            </div>
+
+            <div>
+              <div class="row-between" style="font-size:12.5px;margin-bottom:5px;">
+                <strong>Mean Pairwise Correlation (ρ̄):</strong>
+                <span id="mptRhoLabel" class="mono" style="font-weight:700;">0.45</span>
+              </div>
+              <input id="mptRho" type="range" min="5" max="90" value="45" oninput="drawMPT()" />
+              <p class="muted" style="font-size:11.8px;margin-top:3px;">Lower ρ̄ amplifies diversification efficacy <em>[Choueifaty &amp; Coignard, 2008]</em>.</p>
+            </div>
+
+            <div>
+              <div class="row-between" style="font-size:12.5px;margin-bottom:5px;">
+                <strong>Systematic Market Variance (σ²):</strong>
+                <span id="mptSysLabel" class="mono" style="font-weight:700;">0.24</span>
+              </div>
+              <input id="mptSys" type="range" min="10" max="45" value="24" oninput="drawMPT()" />
+            </div>
+
+            <div class="row-wrap">
+              <button id="btnIndRule" class="btn btn-emerald" style="flex:1;justify-content:center;" onclick="toggleMptRule('ind')">✓ Industry Cap ON (−35% σ̄²)</button>
+              <button id="btnCorRule" class="btn btn-primary" style="flex:1;justify-content:center;" onclick="toggleMptRule('cor')">✓ Corr Control ON (−45% ρ̄)</button>
+            </div>
+
+            <div id="mptMetrics" class="grid-3" style="text-align:center;"></div>
+          </div>
+
+          <!-- Vivid SVG Chart Reproducing Figure 1 -->
+          <div class="stack-sm">
+            <div class="codebox" style="padding:10px;">
+              <svg id="mptSvg" viewBox="0 0 580 300" style="width:100%;height:auto;display:block;"></svg>
+            </div>
+            <div class="callout-emerald" style="font-size:12.5px;">
+              <strong>3 Page-1 Takeaways Visualized Above:</strong>
+              <strong>(1)</strong> Increasing <code>N</code> bends the curve down by shrinking <code>(1/N)σ̄²</code>;
+              <strong>(2)</strong> <em>Industry Diversification</em> lowers sector-specific volatility (green drop);
+              <strong>(3)</strong> <em>Correlation Control</em> lowers the asymptotic floor <code>ρ̄σ²</code> (indigo drop), leaving only uneliminable systematic market risk (amber base)!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: RELATED WORK INTERACTIVE TIMELINE -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-amber">Section 2 • Related Work Paradigms</span>
+            <h2 style="margin-top:6px;">5-Stage Evolution of Portfolio Optimization (Click Any Era)</h2>
+          </div>
+          <span class="muted" style="font-size:12px;">Every citation in Section 2 mapped</span>
+        </div>
+        <div id="rwTabs" class="grid-5"></div>
+        <div id="rwDetail" class="callout" style="font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: FIGURE 2 ARCHITECTURE BLUEPRINT & ALGORITHM 1 LIVE DEBUGGER
+         ==================================================================== -->
+    <section id="sec2" class="tab-pane hidden stack-lg">
+
+      <!-- INTERACTIVE SVG BLUEPRINT OF FIGURE 2 -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-primary">Figure 2 • Interactive Architecture Diagram</span>
+            <h2 style="margin-top:6px;">Click Any Block in Figure 2 to Inspect Data Shapes &amp; Math</h2>
+          </div>
+          <span class="pill pill-emerald">Alternating Loop: MaxEntIRL (Reward R) ↔ PPO (HGAT Actor)</span>
+        </div>
+
+        <div class="codebox" style="overflow-x:auto;">
+          <svg id="fig2Svg" viewBox="0 0 920 310" style="width:100%;min-width:680px;height:auto;display:block;">
+            <!-- Stage (a) Box -->
+            <g onclick="inspectFig2('a')" style="cursor:pointer;">
+              <rect id="f2_a" x="12" y="15" width="255" height="280" rx="14" fill="rgba(6,182,212,0.10)" stroke="#06b6d4" stroke-width="2.5" />
+              <text x="140" y="42" text-anchor="middle" fill="#06b6d4" font-size="14" font-weight="bold">(a) Data Preparation</text>
+              <rect x="28" y="58" width="222" height="58" rx="9" fill="rgba(15,23,42,0.55)" stroke="#06b6d4" stroke-opacity="0.5" />
+              <text x="139" y="80" text-anchor="middle" fill="#f1f5f9" font-size="12.5" font-weight="bold">OHLCV + Sector Table</text>
+              <text x="139" y="99" text-anchor="middle" fill="#94a3b8" font-size="12">20-day Roll Std + k-Means Norm</text>
+
+              <rect x="28" y="135" width="222" height="142" rx="9" fill="rgba(15,23,42,0.55)" stroke="#06b6d4" stroke-opacity="0.5" />
+              <text x="139" y="158" text-anchor="middle" fill="#f1f5f9" font-size="12.5" font-weight="bold">Monthly Heterogeneous Graph</text>
+              <circle cx="85" cy="208" r="18" fill="#6366f1" fill-opacity="0.3" stroke="#6366f1" stroke-width="2" />
+              <text x="85" y="212" text-anchor="middle" fill="#f1f5f9" font-size="12">A_ind</text>
+              <circle cx="140" cy="195" r="18" fill="#f43f5e" fill-opacity="0.3" stroke="#f43f5e" stroke-width="2" />
+              <text x="140" y="199" text-anchor="middle" fill="#f1f5f9" font-size="12">A_pos</text>
+              <circle cx="195" cy="208" r="18" fill="#10b981" fill-opacity="0.3" stroke="#10b981" stroke-width="2" />
+              <text x="195" y="212" text-anchor="middle" fill="#f1f5f9" font-size="12">A_neg</text>
+              <text x="139" y="256" text-anchor="middle" fill="#94a3b8" font-size="12">PyTorch Geometric Data Objects</text>
+            </g>
+
+            <!-- Stage (b) Box -->
+            <g onclick="inspectFig2('b')" style="cursor:pointer;">
+              <rect id="f2_b" x="292" y="15" width="615" height="132" rx="14" fill="rgba(99,102,241,0.11)" stroke="#6366f1" stroke-width="2" />
+              <text x="600" y="38" text-anchor="middle" fill="#818cf8" font-size="14" font-weight="bold">(b) Maximum Entropy IRL Training</text>
+
+              <rect x="310" y="52" width="130" height="78" rx="9" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.8" />
+              <text x="375" y="77" text-anchor="middle" fill="#10b981" font-size="12.5" font-weight="bold">Heuristic Rules</text>
+              <text x="375" y="96" text-anchor="middle" fill="#f1f5f9" font-size="12">Alg. 1 Greedy</text>
+              <text x="375" y="114" text-anchor="middle" fill="#94a3b8" font-size="12">Cap α, Corr γ</text>
+
+              <rect x="462" y="50" width="150" height="36" rx="8" fill="rgba(15,23,42,0.65)" stroke="#10b981" />
+              <text x="537" y="73" text-anchor="middle" fill="#f1f5f9" font-size="12">Expert {τ̂₁, …, τ̂_N}</text>
+
+              <rect x="462" y="96" width="150" height="36" rx="8" fill="rgba(15,23,42,0.65)" stroke="#f59e0b" />
+              <text x="537" y="119" text-anchor="middle" fill="#f1f5f9" font-size="12">Agent {τ₁, …, τ_N}</text>
+
+              <rect x="636" y="52" width="122" height="78" rx="9" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="1.8" />
+              <text x="697" y="78" text-anchor="middle" fill="#fb7185" font-size="12" font-weight="bold">MaxEnt Loss ℒ(θ)</text>
+              <text x="697" y="97" text-anchor="middle" fill="#f1f5f9" font-size="12">Grad Clipping</text>
+              <text x="697" y="115" text-anchor="middle" fill="#94a3b8" font-size="12">θ ← θ − η∇ℒ</text>
+
+              <rect x="778" y="52" width="114" height="78" rx="9" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2" />
+              <text x="835" y="80" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="bold">Reward Net R</text>
+              <text x="835" y="99" text-anchor="middle" fill="#f1f5f9" font-size="12">4-Stream R_θ</text>
+              <text x="835" y="116" text-anchor="middle" fill="#94a3b8" font-size="12">+ Multi-Obj R_tot</text>
+            </g>
+
+            <!-- Stage (c) Box -->
+            <g onclick="inspectFig2('c')" style="cursor:pointer;">
+              <rect id="f2_c" x="292" y="165" width="615" height="130" rx="14" fill="rgba(168,85,247,0.10)" stroke="#a855f7" stroke-width="2" />
+              <text x="600" y="188" text-anchor="middle" fill="#c084fc" font-size="14" font-weight="bold">(c) HGAT Actor Network (Optimized via PPO)</text>
+
+              <rect x="310" y="202" width="150" height="76" rx="9" fill="rgba(15,23,42,0.65)" stroke="#a855f7" />
+              <text x="385" y="228" text-anchor="middle" fill="#f1f5f9" font-size="12.5" font-weight="bold">8-Head GAT × 3</text>
+              <text x="385" y="247" text-anchor="middle" fill="#94a3b8" font-size="12">H_ind, H_pos, H_neg</text>
+              <text x="385" y="264" text-anchor="middle" fill="#c084fc" font-size="12">Softmax(QK⊤/√d)V</text>
+
+              <rect x="484" y="202" width="155" height="76" rx="9" fill="rgba(15,23,42,0.65)" stroke="#a855f7" />
+              <text x="561" y="228" text-anchor="middle" fill="#f1f5f9" font-size="12.5" font-weight="bold">Concat + MLP</text>
+              <text x="561" y="247" text-anchor="middle" fill="#10b981" font-size="12">+ Residual Linear</text>
+              <text x="561" y="264" text-anchor="middle" fill="#94a3b8" font-size="12">Fusion H_fusion (β_k)</text>
+
+              <rect x="662" y="202" width="108" height="76" rx="9" fill="rgba(15,23,42,0.65)" stroke="#06b6d4" />
+              <text x="716" y="233" text-anchor="middle" fill="#06b6d4" font-size="12.5" font-weight="bold">Generator</text>
+              <text x="716" y="253" text-anchor="middle" fill="#f1f5f9" font-size="12">Softmax(W_g·H)</text>
+
+              <rect x="790" y="202" width="102" height="76" rx="9" fill="rgba(16,185,129,0.20)" stroke="#10b981" stroke-width="2" />
+              <text x="841" y="232" text-anchor="middle" fill="#10b981" font-size="12.5" font-weight="bold">Portfolio w_t</text>
+              <text x="841" y="252" text-anchor="middle" fill="#f1f5f9" font-size="12">Action Vector</text>
+            </g>
+
+            <!-- Connecting Arrows -->
+            <line x1="267" y1="90" x2="308" y2="90" stroke="#06b6d4" stroke-width="2.5" />
+            <line x1="267" y1="235" x2="308" y2="235" stroke="#06b6d4" stroke-width="2.5" />
+            <line x1="835" y1="130" x2="835" y2="198" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,3" />
+            <line x1="537" y1="165" x2="537" y2="133" stroke="#a855f7" stroke-width="2.5" />
+          </svg>
+        </div>
+
+        <div id="fig2Inspector" class="callout" style="font-size:13px;"></div>
+      </div>
+
+      <!-- ALGORITHM 1 STEP-BY-STEP DEBUGGER -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-emerald">Section 3.1 • Algorithm 1 Interactive Debugger</span>
+            <h2 style="margin-top:6px;">Greedy Expert Strategy Generation (Step Through Lines 1–15 Live!)</h2>
+          </div>
+          <div class="row-wrap">
+            <button class="btn" onclick="stepAlg(-1)">◀ Prev Candidate</button>
+            <button id="algAutoBtn" class="btn btn-emerald" onclick="toggleAlgAuto()">▶ Auto-Play Steps</button>
+            <button class="btn btn-primary" onclick="stepAlg(1)">Next Candidate ▶</button>
+            <button class="btn" onclick="resetAlg()">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Sliders for K, alpha, gamma -->
+        <div class="grid-3">
+          <div class="subcard">
+            <div class="row-between" style="font-size:12.5px;margin-bottom:6px;">
+              <strong>Target Portfolio Size (K):</strong>
+              <span id="algKText" class="mono text-primary" style="font-weight:700;">4 stocks</span>
+            </div>
+            <input id="algK" type="range" min="2" max="6" value="4" oninput="computeAlg1()" />
+          </div>
+          <div class="subcard">
+            <div class="row-between" style="font-size:12.5px;margin-bottom:6px;">
+              <strong>Max Industry Ratio (α):</strong>
+              <span id="algAlphaText" class="mono text-emerald" style="font-weight:700;">0.50 → K' = ⌊αK⌋ = 2</span>
+            </div>
+            <input id="algAlpha" type="range" min="25" max="85" value="50" oninput="computeAlg1()" />
+          </div>
+          <div class="subcard">
+            <div class="row-between" style="font-size:12.5px;margin-bottom:6px;">
+              <strong>Correlation Threshold (γ):</strong>
+              <span id="algGammaText" class="mono text-amber" style="font-weight:700;">0.35</span>
+            </div>
+            <input id="algGamma" type="range" min="15" max="75" value="35" oninput="computeAlg1()" />
+          </div>
+        </div>
+
+        <div class="split-5-7">
+          <!-- All 15 Exact Pseudocode Lines -->
+          <div id="algPseudocode" class="codebox mono"></div>
+
+          <!-- Live Trace & Table -->
+          <div class="stack-md">
+            <div id="algLiveExplain" class="callout-emerald" style="font-size:13px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Stock</th>
+                    <th>Sector</th>
+                    <th>Return r<sub>t</sub></th>
+                    <th>Sector Count k<sub>i</sub></th>
+                    <th>Avg Corr ρ<sub>i</sub></th>
+                    <th>Expert Output a<sub>t</sub>[i]</th>
+                  </tr>
+                </thead>
+                <tbody id="algTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: MULTI-OBJECTIVE REWARD (SEC 3.2) & MAXENT-IRL + PPO (SEC 3.3)
+         ==================================================================== -->
+    <section id="sec3" class="tab-pane hidden stack-lg">
+
+      <!-- 4-OBJECTIVE INTERACTIVE SANDBOX -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-primary">Section 3.2 • Multi-Objective Reward Learning</span>
+            <h2 style="margin-top:6px;">Interactive 4-Objective Reward Calculator &amp; Intuition</h2>
+          </div>
+          <div class="formula">
+            R<sub>total</sub> = λ<sub>1</sub>R<sub>return</sub> + λ<sub>2</sub>R<sub>diversity</sub> + λ<sub>3</sub>R<sub>pos</sub> + λ<sub>4</sub>R<sub>neg</sub>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- 1. Return -->
+          <div class="subcard stack-sm">
+            <div class="row-between">
+              <strong style="font-size:14px;">1. Return Maximization (R<sub>return</sub>)</strong>
+              <span id="outR1" class="pill pill-emerald mono">+0.0488</span>
+            </div>
+            <div class="formula" style="width:100%;">R<sub>return</sub> = log( PV<sub>t</sub> / PV<sub>t−1</sub> )</div>
+            <p class="muted" style="font-size:12.5px;">Log-return of Portfolio Value makes multi-period compounding additive and symmetric.</p>
+            <div class="row-between" style="font-size:12.5px;padding-top:4px;">
+              <span>Wealth Ratio (PV<sub>t</sub> / PV<sub>t−1</sub>):</span>
+              <span id="lblPv" class="mono">1.05×</span>
+            </div>
+            <input id="inPv" type="range" min="88" max="118" value="105" oninput="calcRewards()" />
+          </div>
+
+          <!-- 2. Sector Entropy -->
+          <div class="subcard stack-sm">
+            <div class="row-between">
+              <strong style="font-size:14px;">2. Sector Diversification (R<sub>diversity</sub>)</strong>
+              <span id="outR2" class="pill pill-primary mono">+1.3297</span>
+            </div>
+            <div class="formula" style="width:100%;">R<sub>diversity</sub> = − ∑<sub>s∈S</sub> p<sub>s</sub> log p<sub>s</sub> &nbsp; (p<sub>s</sub> = sector weight share)</div>
+            <p class="muted" style="font-size:12.5px;">Shannon entropy across sectors! Peaks when weights are evenly spread; collapses toward 0 if 1 sector dominates.</p>
+            <div class="row-between" style="font-size:12.5px;padding-top:4px;">
+              <span>Dominant Sector Weight Share:</span>
+              <span id="lblSec" class="mono">35% (Balanced)</span>
+            </div>
+            <input id="inSec" type="range" min="25" max="97" value="35" oninput="calcRewards()" />
+          </div>
+
+          <!-- 3. Positive Corr Penalty -->
+          <div class="subcard stack-sm">
+            <div class="row-between">
+              <strong style="font-size:14px;">3. Positive Correlation Penalty (R<sub>pos</sub>)</strong>
+              <span id="outR3" class="pill pill-rose mono">−0.0840</span>
+            </div>
+            <div class="formula" style="width:100%;">R<sub>pos</sub> = − ∑<sub>i,j</sub> w<sub>i</sub>w<sub>j</sub> · max(0, ρ<sub>ij</sub>) · 𝕀(m<sub>i</sub> &lt; m<sub>threshold</sub>)</div>
+            <p class="muted" style="font-size:12.5px;"><strong>Memory Hook ("Don't tie sinking ships together"):</strong> Penalizes positive correlation specifically among <em>low-momentum</em> stocks (<code>m<sub>i</sub> &lt; m<sub>th</sub></code>) to prevent synchronized crashes!</p>
+            <div class="row-between" style="font-size:12.5px;padding-top:4px;">
+              <span>Pos-Corr Among Low-Momentum Stocks:</span>
+              <span id="lblPos" class="mono">ρ = +0.35</span>
+            </div>
+            <input id="inPos" type="range" min="0" max="90" value="35" oninput="calcRewards()" />
+          </div>
+
+          <!-- 4. Negative Corr Incentive -->
+          <div class="subcard stack-sm">
+            <div class="row-between">
+              <strong style="font-size:14px;">4. Negative Correlation Incentive (R<sub>neg</sub>)</strong>
+              <span id="outR4" class="pill pill-emerald mono">+0.0960</span>
+            </div>
+            <div class="formula" style="width:100%;">R<sub>neg</sub> = ∑<sub>i,j</sub> w<sub>i</sub>w<sub>j</sub> · |min(0, ρ<sub>ij</sub>)| · 𝕀(m<sub>i</sub> ≥ m<sub>threshold</sub>)</div>
+            <p class="muted" style="font-size:12.5px;"><strong>Memory Hook ("Give every rocket a parachute"):</strong> Rewards pairing <em>high-momentum</em> winners (<code>m<sub>i</sub> ≥ m<sub>th</sub></code>) with negatively correlated hedges!</p>
+            <div class="row-between" style="font-size:12.5px;padding-top:4px;">
+              <span>Neg-Corr Hedge Strength on Winners:</span>
+              <span id="lblNeg" class="mono">ρ = −0.40</span>
+            </div>
+            <input id="inNeg" type="range" min="0" max="85" value="40" oninput="calcRewards()" />
+          </div>
+        </div>
+
+        <!-- Lagrangian Dual Composite Output -->
+        <div class="callout row-between">
+          <div>
+            <strong style="font-size:14px;">Adaptive Composite Score (Lagrangian Duality Weights λ<sub>1..4</sub>):</strong>
+            <div id="outRtot" class="mono text-primary" style="font-size:16px;font-weight:800;margin-top:3px;"></div>
+          </div>
+          <div class="row-wrap">
+            <button class="btn" onclick="setLambdas([0.40,0.25,0.20,0.15])">Balanced λ</button>
+            <button class="btn" onclick="setLambdas([0.55,0.15,0.10,0.20])">Bull Regime λ</button>
+            <button class="btn" onclick="setLambdas([0.18,0.34,0.33,0.15])">Bear Crash Defense λ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3.3: MAXENT-IRL TUG-OF-WAR & MODULAR REWARD NETWORK -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-cyan">Section 3.3 • Maximum Entropy IRL &amp; PPO Training Loop</span>
+            <h2 style="margin-top:6px;">Interactive MaxEntIRL Reward Gap &amp; 4-Stream Encoder Simulator</h2>
+          </div>
+          <button class="btn btn-primary" onclick="advanceIrlEpoch()">⚡ Train +20 IRL ↔ PPO Epochs</button>
+        </div>
+
+        <div class="split-6-6">
+          <div class="stack-sm" style="font-size:12.8px;">
+            <div class="subcard stack-sm">
+              <strong class="text-primary">1. Trajectory Likelihood [Ziebart et al., 2008]</strong>
+              <div class="formula" style="width:100%;">P(τ<sub>E</sub> | θ) = exp(R<sub>θ</sub>(τ<sub>E</sub>)) / ∫ exp(R<sub>θ</sub>(τ)) dτ</div>
+              <p class="muted">Selects the maximum-entropy reward distribution matching expert demonstrations—preventing overconfident overfitting in noisy markets.</p>
+            </div>
+            <div class="subcard stack-sm">
+              <strong class="text-primary">2. Negative Log-Likelihood Gap Loss [Finn et al., 2016]</strong>
+              <div class="formula" style="width:100%;">ℒ(θ) = −𝔼<sub>τ∼π_E</sub>[R<sub>θ</sub>(τ)] + log 𝔼<sub>τ∼π_A</sub>[exp(R<sub>θ</sub>(τ))]</div>
+              <p class="muted"><strong>Tug-of-War:</strong> Term 1 pushes reward UP on Heuristic Expert trajectories <code>π<sub>E</sub></code>; Term 2 pushes DOWN arbitrary reward scaling on Agent trajectories <code>π<sub>A</sub></code>.</p>
+            </div>
+            <div class="subcard stack-sm">
+              <strong class="text-primary">3. Importance-Sampled Gradient + Clipping</strong>
+              <div class="formula" style="width:100%;">∇<sub>θ</sub>ℒ = −𝔼<sub>π_E</sub>[∇R<sub>θ</sub>] + 𝔼<sub>π_A</sub>[∇R<sub>θ</sub> · exp(R<sub>θ</sub>) / 𝔼[exp(R<sub>θ</sub>)]]</div>
+              <p class="muted">Updated via gradient clipping <code>θ ← θ − η∇<sub>θ</sub>ℒ</code>, then Actor <code>π<sub>A</sub></code> maximizes cumulative <code>R<sub>total</sub></code> via <strong>PPO</strong>.</p>
+            </div>
+          </div>
+
+          <div class="stack-md">
+            <div class="subcard stack-sm">
+              <strong class="text-emerald">4. Modular 4-Stream Reward Network R<sub>θ</sub>(s, a)</strong>
+              <div class="formula" style="width:100%;">R<sub>θ</sub>(s,a) = ∑<sub>k ∈ {base, ind, pos, neg}</sub> β<sub>k</sub> · f<sub>enc</sub><sup>k</sup>( ϕ<sub>k</sub>(s) ⊕ a<sub>t</sub> )</div>
+              <p class="muted" style="font-size:12.5px;">Concatenates (<code>⊕</code>) state modality features <code>ϕ<sub>k</sub>(s)</code> with action vector <code>a<sub>t</sub></code> across 4 parallel encoders, weighted by Softmax <code>∑ β<sub>k</sub> = 1</code>.</p>
+            </div>
+
+            <!-- Live Animated SVG Bar Monitor for IRL Training -->
+            <div class="codebox">
+              <svg id="irlMonitorSvg" viewBox="0 0 460 185" style="width:100%;height:auto;display:block;"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: HGAT 3-GRAPH POLICY NETWORK STUDIO (SECTION 3.4)
+         ==================================================================== -->
+    <section id="sec4" class="tab-pane hidden stack-lg">
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-primary">Section 3.4 • Graph-Based Policy Network (HGAT)</span>
+            <h2 style="margin-top:6px;">Interactive 3-Graph Market Topology &amp; 8-Head Attention Studio</h2>
+          </div>
+          <div class="row-wrap">
+            <span style="font-size:12.5px;font-weight:600;">Discretization Threshold ρ<sub>threshold</sub>:</span>
+            <input id="hgatTh" type="range" min="10" max="55" value="20" style="width:120px;" oninput="drawHGAT()" />
+            <span id="hgatThLbl" class="pill pill-cyan mono">0.20 (Paper Default)</span>
+          </div>
+        </div>
+
+        <div class="row-wrap">
+          <button id="gbtn_all" class="btn btn-primary" onclick="setGraphLayer('all')">All 3 Graphs Fused (H<sub>fusion</sub>)</button>
+          <button id="gbtn_ind" class="btn" onclick="setGraphLayer('ind')">Industry Graph A<sub>ind</sub> (Indigo)</button>
+          <button id="gbtn_pos" class="btn" onclick="setGraphLayer('pos')">Pos-Corr A<sub>pos</sub>: ρ &gt; +ρ<sub>th</sub> (Rose)</button>
+          <button id="gbtn_neg" class="btn" onclick="setGraphLayer('neg')">Neg-Corr A<sub>neg</sub>: ρ &lt; −ρ<sub>th</sub> (Emerald)</button>
+        </div>
+
+        <div class="split-7-5">
+          <div class="codebox">
+            <p class="muted" style="font-size:12px;margin-bottom:6px;">👆 <strong>Click any stock node</strong> to inspect its Multi-Head Graph Attention neighbors &amp; final Softmax portfolio weight <code>w<sub>t</sub></code>:</p>
+            <svg id="hgatSvg" viewBox="0 0 540 320" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+
+          <div class="stack-md">
+            <div id="hgatNodeCard" class="callout-emerald stack-sm" style="font-size:13px;"></div>
+
+            <div class="subcard stack-sm" style="font-size:12.5px;">
+              <strong>Line-by-Line Equations of Section 3.4:</strong>
+              <div><strong class="text-primary">1. Discretized Correlation:</strong> <code>ρ̃<sub>ij</sub> = +1</code> if <code>ρ<sub>ij</sub> &gt; ρ<sub>th</sub></code>; <code>−1</code> if <code>ρ<sub>ij</sub> &lt; −ρ<sub>th</sub></code>; <code>0</code> else.</div>
+              <div><strong class="text-primary">2. Multi-Head GAT (8 Heads, d=128):</strong><br/><code>H<sub>g</sub><sup>(l)</sup> = MH-GAT(X, A<sub>g</sub>)</code> via <code>Softmax(QK<sup>⊤</sup>/√d)V</code>.</div>
+              <div><strong class="text-primary">3. Heterogeneous Fusion Attention:</strong><br/><code>H<sub>fusion</sub> = ∑<sub>k</sub> β<sub>k</sub> · H<sub>k</sub></code> where <code>β<sub>k</sub> = Softmax(W<sub>k</sub><sup>⊤</sup>H<sub>k</sub>)</code> fuses <code>H<sub>ind</sub>, H<sub>pos</sub>, H<sub>neg</sub></code> + raw features.</div>
+              <div><strong class="text-primary">4. Policy Weight Generator (Eq. 1):</strong><br/><code>w<sub>t</sub> = Softmax( W<sub>g</sub> · Flatten(H<sub>fusion</sub>) )</code> (sums to 100%).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: EXPERIMENTS (384 METRICS) & ABLATION (SEC 4.1–4.3)
+         ==================================================================== -->
+    <section id="sec5" class="tab-pane hidden stack-lg">
+
+      <!-- Setup & 6 Metrics Explainer -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <span class="pill pill-cyan">Section 4.1 • Experimental Protocol &amp; 6 Evaluation Metrics</span>
+          <span class="mono muted" style="font-size:12px;">Jan 2018 – Dec 2024 • Avg of 3 Repeated Runs</span>
+        </div>
+        <div class="grid-4" style="font-size:12.5px;">
+          <div class="subcard"><strong>4 Real-World Indices</strong><p class="muted">China: CSI 300, CSI 500. US: NASDAQ 100, S&amp;P 500 (~5% incomplete stocks discarded).</p></div>
+          <div class="subcard"><strong>Chronological Split</strong><p class="muted">Train: 2018–2022 (5 yrs) • Val: 2023 • Out-of-Sample Test: 2024.</p></div>
+          <div class="subcard"><strong>Feature Pipeline</strong><p class="muted">OHLCV + Prev Close → 20-day rolling std + k-means intra-group norm; monthly Pearson graphs (±0.2).</p></div>
+          <div class="subcard"><strong>Training Config</strong><p class="muted">PyG + SB3 PPO, LR 10<sup>−4</sup>, Batch 128, 128-dim hidden, 8 heads, 200 epochs. (DL baselines pick Top-10% stocks).</p></div>
+        </div>
+        <div class="grid-3" style="font-size:12px;">
+          <div class="codebox"><strong>ARR ↑ &amp; AVol ↓:</strong> Annualized Return Rate (compounded yearly profit) &amp; Annualized Volatility (standard deviation of returns).</div>
+          <div class="codebox"><strong>MDD ↑ (closer to 0):</strong> Maximum Drawdown — worst peak-to-trough drop during 2024. Smaller magnitude = safer!</div>
+          <div class="codebox"><strong>SR ↑, CR ↑, IR ↑:</strong> Sharpe (return / volatility), Calmar (ARR / |MDD|), Information Ratio (excess return / tracking error vs index).</div>
+        </div>
+      </div>
+
+      <!-- TABLE 1 COMPLETE INTERACTIVE BENCHMARK -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-primary">Section 4.2 &amp; Table 1 • All 16 Models × 4 Markets (384 Exact Values)</span>
+            <h2 style="margin-top:6px;">Interactive State-of-the-Art Benchmark Explorer</h2>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-primary ds-tab" data-ds="CSI300" onclick="pickDataset('CSI300')">CSI 300</button>
+            <button class="btn ds-tab" data-ds="NASDAQ100" onclick="pickDataset('NASDAQ100')">NASDAQ 100</button>
+            <button class="btn ds-tab" data-ds="CSI500" onclick="pickDataset('CSI500')">CSI 500</button>
+            <button class="btn ds-tab" data-ds="SP500" onclick="pickDataset('SP500')">S&amp;P 500</button>
+          </div>
+        </div>
+
+        <div class="row-between" style="font-size:12.5px;">
+          <div class="row-wrap">
+            <span class="muted">Model Family:</span>
+            <button class="btn btn-primary fam-tab" data-f="ALL" onclick="pickFam('ALL')">All (16)</button>
+            <button class="btn fam-tab" data-f="DL" onclick="pickFam('DL')">Deep Learning (9)</button>
+            <button class="btn fam-tab" data-f="RL" onclick="pickFam('RL')">RL Traders (3)</button>
+            <button class="btn fam-tab" data-f="LLM" onclick="pickFam('LLM')">Time-Series LLMs (3)</button>
+          </div>
+          <div class="row-wrap">
+            <span class="muted">Sort &amp; Graph Bar By:</span>
+            <select id="t1Metric" onchange="drawTable1()" class="btn" style="padding:6px 10px;">
+              <option value="ARR">ARR ↑ (Annualized Return)</option>
+              <option value="SR">SR ↑ (Sharpe Ratio)</option>
+              <option value="CR">CR ↑ (Calmar Ratio)</option>
+              <option value="AVol">AVol ↓ (Low Volatility)</option>
+              <option value="MDD">MDD ↑ (Shallow Drawdown)</option>
+              <option value="IR">IR ↑ (Information Ratio)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="t1Commentary" class="callout-emerald" style="font-size:13px;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Category</th>
+                <th>ARR ↑</th>
+                <th>AVol ↓</th>
+                <th>MDD ↑</th>
+                <th>SR ↑</th>
+                <th>CR ↑</th>
+                <th>IR ↑</th>
+                <th style="width:170px;">Visual Comparison</th>
+              </tr>
+            </thead>
+            <tbody id="t1Body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABLATION LAB: TABLE 2 + FIGURE 3 EQUITY CURVE -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-rose">Section 4.3 • Table 2 &amp; Figure 3 Ablation Study (CSI 300)</span>
+            <h2 style="margin-top:6px;">Click Any Ablated Variant to Compare Equity Trajectories &amp; Impact</h2>
+          </div>
+          <span class="muted" style="font-size:12px;">Proves every module contributes uniquely</span>
+        </div>
+
+        <div class="split-6-6">
+          <div class="stack-md">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model Variant</th>
+                    <th>ARR</th>
+                    <th>SR</th>
+                    <th>MDD</th>
+                    <th>CR</th>
+                    <th>ARR Δ</th>
+                  </tr>
+                </thead>
+                <tbody id="t2Body"></tbody>
+              </table>
+            </div>
+            <div id="t2Explain" class="callout" style="font-size:13px;"></div>
+          </div>
+
+          <div class="codebox stack-sm">
+            <div class="row-between" style="font-size:12px;">
+              <strong>Figure 3: Cumulative Wealth on CSI 300 (2024-01 → 2025-01)</strong>
+              <span class="pill pill-amber">Includes Sep 2024 Rally &amp; Oct Pullback</span>
+            </div>
+            <svg id="fig3Svg" viewBox="0 0 520 265" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 6: BULL VS BEAR CASE STUDIES (SECTION 4.4, FIGURES 4 & 5)
+         ==================================================================== -->
+    <section id="sec6" class="tab-pane hidden stack-lg">
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-amber">Section 4.4 • Figures 4 &amp; 5 Market Regime Case Studies</span>
+            <h2 style="margin-top:6px;">How SmartFolio Adapts Between Bull Rally (2024.09) &amp; Bear Pullback (2024.10)</h2>
+          </div>
+          <div class="row-wrap">
+            <button id="regBullBtn" class="btn btn-emerald" onclick="switchRegime('bull')">📈 Figure 4: Bull Market (2024.09)</button>
+            <button id="regBearBtn" class="btn" onclick="switchRegime('bear')">📉 Figure 5: Bear Market (2024.10)</button>
+          </div>
+        </div>
+
+        <div id="regNarrative" class="callout" style="font-size:13px;"></div>
+
+        <div class="grid-2">
+          <!-- FULL MODEL -->
+          <div class="subcard stack-md" style="border-color:rgba(16,185,129,0.45);">
+            <div class="row-between">
+              <strong class="text-emerald" style="font-size:15px;">(a) &amp; (c) Full SmartFolio Model</strong>
+              <span id="fullBadge" class="pill pill-emerald">Momentum + Sector Balance</span>
+            </div>
+            <div class="grid-2">
+              <div class="codebox">
+                <div class="muted" style="font-size:11.5px;margin-bottom:4px;font-weight:600;">(a) Portfolio Sector Allocation</div>
+                <svg id="fullSecSvg" viewBox="0 0 240 215" style="width:100%;height:auto;display:block;"></svg>
+              </div>
+              <div class="codebox">
+                <div class="muted" style="font-size:11.5px;margin-bottom:4px;font-weight:600;">(c) 10×10 Correlation Heatmap</div>
+                <svg id="fullHeatSvg" viewBox="0 0 240 215" style="width:100%;height:auto;display:block;"></svg>
+              </div>
+            </div>
+            <p id="fullCap" class="muted" style="font-size:12.5px;"></p>
+          </div>
+
+          <!-- ABLATED W/O RN -->
+          <div class="subcard stack-md" style="border-color:rgba(244,63,94,0.45);">
+            <div class="row-between">
+              <strong class="text-rose" style="font-size:15px;">(b) &amp; (d) Ablated Model (w/o Reward Network)</strong>
+              <span id="ablBadge" class="pill pill-rose">Severe Sector Crowding</span>
+            </div>
+            <div class="grid-2">
+              <div class="codebox">
+                <div class="muted" style="font-size:11.5px;margin-bottom:4px;font-weight:600;">(b) Portfolio Sector Allocation</div>
+                <svg id="ablSecSvg" viewBox="0 0 240 215" style="width:100%;height:auto;display:block;"></svg>
+              </div>
+              <div class="codebox">
+                <div class="muted" style="font-size:11.5px;margin-bottom:4px;font-weight:600;">(d) 10×10 Correlation Heatmap</div>
+                <svg id="ablHeatSvg" viewBox="0 0 240 215" style="width:100%;height:auto;display:block;"></svg>
+              </div>
+            </div>
+            <p id="ablCap" class="muted" style="font-size:12.5px;"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 7: LINE-BY-LINE DIGEST, MNEMONIC, FLASHCARDS & QUIZ
+         ==================================================================== -->
+    <section id="sec7" class="tab-pane hidden stack-lg">
+
+      <!-- S-M-A-R-T Visual Memory Palace -->
+      <div class="card stack-md">
+        <span class="pill pill-primary">60-Second Memory Palace</span>
+        <h2>Remember the Entire Paper Forever with "S · M · A · R · T"</h2>
+        <div class="grid-5" style="font-size:12.5px;">
+          <div class="subcard stack-sm">
+            <div class="text-primary" style="font-size:18px;font-weight:900;">S — Sector Cap</div>
+            <p class="muted">Alg. 1 limits each industry to <code>⌊αK⌋</code> stocks &amp; maximizes Shannon entropy <code>−∑ p_s log p_s</code>.</p>
+          </div>
+          <div class="subcard stack-sm">
+            <div class="text-emerald" style="font-size:18px;font-weight:900;">M — Momentum Split</div>
+            <p class="muted">Penalize <code>+ρ</code> on weak stocks (<code>m_i &lt; m_th</code>); reward <code>−ρ</code> hedges on strong winners (<code>m_i ≥ m_th</code>).</p>
+          </div>
+          <div class="subcard stack-sm">
+            <div class="text-cyan" style="font-size:18px;font-weight:900;">A — Adaptive IRL</div>
+            <p class="muted">MaxEntIRL trains a 4-stream reward net <code>R_θ(s,a)</code> from greedy expert trajectories + Lagrangian <code>λ</code>.</p>
+          </div>
+          <div class="subcard stack-sm">
+            <div class="text-amber" style="font-size:18px;font-weight:900;">R — Relation Graphs</div>
+            <p class="muted">Monthly <code>A_ind</code>, <code>A_pos</code> (<code>ρ&gt;0.2</code>), <code>A_neg</code> (<code>ρ&lt;−0.2</code>) encoded by 8-head 128-d HGAT + PPO.</p>
+          </div>
+          <div class="subcard stack-sm">
+            <div class="text-rose" style="font-size:18px;font-weight:900;">T — Two-Regime Shift</div>
+            <p class="muted">Momentum continuation in Bull (2024.09) → Mean-reversion negative-corr hedging in Bear (2024.10)!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPLETE PAGE-1-TO-PAGE-9 LINE-BY-LINE WALKTHROUGH -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-cyan">Complete Page 1 → Page 9 Coverage</span>
+            <h2 style="margin-top:6px;">Every Section, Paragraph &amp; Equation Checklist (Click to Expand)</h2>
+          </div>
+          <button class="btn" onclick="toggleAllWalkthroughs()">Expand / Collapse All</button>
+        </div>
+        <div id="walkthroughList" class="stack-sm"></div>
+      </div>
+
+      <!-- 8 ACTIVE RECALL FLASHCARDS -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <h2>Active-Recall Flip Flashcards (Click Any Card to Flip)</h2>
+          <span class="muted" style="font-size:12px;">8 Core Equations &amp; Empirical Findings</span>
+        </div>
+        <div id="cardsGrid" class="grid-4"></div>
+      </div>
+
+      <!-- 8-QUESTION SELF-TEST QUIZ -->
+      <div class="card stack-md">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-emerald">Interactive Mastery Quiz</span>
+            <h2 style="margin-top:6px;">Test Your Understanding (Instant Explanations)</h2>
+          </div>
+          <span id="quizScore" class="pill pill-primary mono" style="font-size:13.5px;">Score: 0 / 6</span>
+        </div>
+        <div id="quizGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- SYMBOL & CITATION SEARCH MODAL -->
+    <div id="searchModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+      <div class="card modal-box stack-md">
+        <div class="row-between">
+          <h3>Complete Paper Symbol, Equation &amp; Citation Reference</h3>
+          <button class="btn" onclick="closeModal()">✕ Close</button>
+        </div>
+        <input id="modalInput" class="search-input" type="text" placeholder="Search α, γ, β_k, ρ_threshold, Lagrangian, Ziebart, GPT4TS, CSI 500..." oninput="renderModalList()" />
+        <div id="modalResults" class="stack-sm" style="overflow-y:auto;padding-right:4px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ========================================================================
+    // THEME TOGGLE & NAVIGATION PROGRESS
+    // ========================================================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+      drawMPT();
+      drawIrlMonitor();
+      drawHGAT();
+      drawAblationChart();
+      drawCaseStudies();
+    }
+
+    const seenTabs = new Set(['sec1']);
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tab;
+        seenTabs.add(id);
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        document.getElementById('progFill').style.width = ((seenTabs.size / 7) * 100).toFixed(1) + '%';
+        document.getElementById('progLabel').textContent = `${seenTabs.size} / 7`;
+      });
+    });
+
+    function themeText() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? '#f1f5f9' : '#0f172a';
+    }
+    function themeMuted() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? '#94a3b8' : '#475569';
+    }
+    function themeSurface() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? '#131b31' : '#ffffff';
+    }
+
+    // ========================================================================
+    // TAB 1: INTERACTIVE FIGURE 1 (MPT VARIANCE SIMULATOR — BUG-FREE!)
+    // ========================================================================
+    let mptIndOn = true;
+    let mptCorOn = true;
+
+    function toggleMptRule(which) {
+      if (which === 'ind') mptIndOn = !mptIndOn;
+      if (which === 'cor') mptCorOn = !mptCorOn;
+      const bInd = document.getElementById('btnIndRule');
+      const bCor = document.getElementById('btnCorRule');
+      bInd.className = mptIndOn ? 'btn btn-emerald' : 'btn';
+      bInd.textContent = mptIndOn ? '✓ Industry Cap ON (−35% σ̄²)' : '✕ Industry Cap OFF';
+      bCor.className = mptCorOn ? 'btn btn-primary' : 'btn';
+      bCor.textContent = mptCorOn ? '✓ Corr Control ON (−45% ρ̄)' : '✕ Corr Control OFF';
+      drawMPT();
+    }
+
+    function drawMPT() {
+      const N = parseInt(document.getElementById('mptN').value, 10);
+      const idio = parseInt(document.getElementById('mptIdio').value, 10) / 100;
+      const rho  = parseInt(document.getElementById('mptRho').value, 10) / 100;
+      const sys  = parseInt(document.getElementById('mptSys').value, 10) / 100;
+
+      document.getElementById('mptNLabel').textContent = N + (N === 1 ? ' stock' : ' stocks');
+      document.getElementById('mptIdioLabel').textContent = idio.toFixed(2);
+      document.getElementById('mptRhoLabel').textContent = rho.toFixed(2);
+      document.getElementById('mptSysLabel').textContent = sys.toFixed(2);
+
+      // Exact MPT formula: sigma_p^2 = (1/N)*idio + (1 - 1/N)*rho*sys
+      const effIdio = mptIndOn ? idio * 0.65 : idio;
+      const effRho  = mptCorOn ? rho * 0.55  : rho; // strictly <= rho for all positive rho!
+
+      const varianceAt = (n, idVal, rVal) => (1 / n) * idVal + (1 - 1 / n) * rVal * sys;
+      const vNaive = varianceAt(N, idio, rho);
+      const vSmart = varianceAt(N, effIdio, effRho);
+      const cutPct = vNaive > 0 ? ((vNaive - vSmart) / vNaive) * 100 : 0;
+
+      document.getElementById('mptMetrics').innerHTML = `
+        <div class="codebox">
+          <div class="muted" style="font-size:11px;">Naive σ<sub>p</sub><sup>2</sup></div>
+          <div class="mono" style="font-size:15px;font-weight:800;">${vNaive.toFixed(3)}</div>
+        </div>
+        <div class="codebox">
+          <div class="muted" style="font-size:11px;">SmartFolio σ<sub>p</sub><sup>2</sup></div>
+          <div class="mono text-emerald" style="font-size:15px;font-weight:800;">${vSmart.toFixed(3)}</div>
+        </div>
+        <div class="codebox">
+          <div class="muted" style="font-size:11px;">Variance Cut</div>
+          <div class="mono text-primary" style="font-size:15px;font-weight:800;">−${cutPct.toFixed(1)}%</div>
+        </div>
+      `;
+
+      const W = 580, H = 300, pL = 54, pR = 24, pT = 22, pB = 40;
+      const pw = W - pL - pR, ph = H - pT - pB;
+      const maxY = Math.max(0.65, idio + 0.05);
+      const xOf = n => pL + ((n - 1) / 39) * pw;
+      const yOf = v => pT + (1 - Math.min(v, maxY) / maxY) * ph;
+
+      const floorY = yOf(effRho * sys);
+      const naiveAsymY = yOf(rho * sys);
+
+      let dNaive = '', dIndOnly = '', dSmart = '';
+      for (let n = 1; n <= 40; n++) {
+        const x = xOf(n).toFixed(1);
+        dNaive   += (n === 1 ? 'M ' : ' L ') + x + ' ' + yOf(varianceAt(n, idio, rho)).toFixed(1);
+        dIndOnly += (n === 1 ? 'M ' : ' L ') + x + ' ' + yOf(varianceAt(n, effIdio, rho)).toFixed(1);
+        dSmart   += (n === 1 ? 'M ' : ' L ') + x + ' ' + yOf(varianceAt(n, effIdio, effRho)).toFixed(1);
+      }
+
+      const cx = xOf(N).toFixed(1);
+      const cyNaive = yOf(vNaive).toFixed(1);
+      const cySmart = yOf(vSmart).toFixed(1);
+
+      document.getElementById('mptSvg').innerHTML = `
+        <!-- Eliminable Risk Shaded Band (Green) -->
+        <rect x="${pL}" y="${pT}" width="${pw}" height="${Math.max(0, floorY - pT).toFixed(1)}" fill="#10b981" fill-opacity="0.11" />
+        <!-- Uneliminable Systematic Market Risk Band (Amber) -->
+        <rect x="${pL}" y="${floorY.toFixed(1)}" width="${pw}" height="${Math.max(0, pT + ph - floorY).toFixed(1)}" fill="#f59e0b" fill-opacity="0.18" />
+
+        <!-- Asymptote Lines -->
+        <line x1="${pL}" y1="${naiveAsymY.toFixed(1)}" x2="${pL + pw}" y2="${naiveAsymY.toFixed(1)}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4" />
+        <line x1="${pL}" y1="${floorY.toFixed(1)}" x2="${pL + pw}" y2="${floorY.toFixed(1)}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,4" />
+
+        <!-- Axes -->
+        <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${pT + ph}" stroke="${themeMuted()}" stroke-width="1.8" />
+        <line x1="${pL}" y1="${pT + ph}" x2="${pL + pw}" y2="${pT + ph}" stroke="${themeMuted()}" stroke-width="1.8" />
+
+        <!-- Curves -->
+        <path d="${dNaive}" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="6,4" />
+        <path d="${dIndOnly}" fill="none" stroke="#10b981" stroke-width="2" stroke-opacity="0.75" />
+        <path d="${dSmart}" fill="none" stroke="#6366f1" stroke-width="3.4" />
+
+        <!-- Active N Vertical Guide & Gap Arrow -->
+        <line x1="${cx}" y1="${pT}" x2="${cx}" y2="${pT + ph}" stroke="#6366f1" stroke-opacity="0.35" stroke-dasharray="3,3" />
+        <line x1="${cx}" y1="${cyNaive}" x2="${cx}" y2="${cySmart}" stroke="#10b981" stroke-width="2.5" />
+        <circle cx="${cx}" cy="${cyNaive}" r="5" fill="#94a3b8" />
+        <circle cx="${cx}" cy="${cySmart}" r="6.5" fill="#6366f1" stroke="#ffffff" stroke-width="2" />
+
+        <!-- Legend & Labels -->
+        <text x="${pL + 12}" y="${pT + 18}" fill="#10b981" font-size="12.5" font-weight="bold">Can Be Eliminated by Diversification + Heuristic Rules (α, γ)</text>
+        <text x="${pL + 12}" y="${Math.min(pT + ph - 8, floorY + 18).toFixed(1)}" fill="#f59e0b" font-size="12.5" font-weight="bold">Uneliminable Systematic Market Risk Floor (${(effRho * sys).toFixed(3)})</text>
+
+        <rect x="${pL + pw - 225}" y="${pT + 28}" width="215" height="68" rx="8" fill="${themeSurface()}" fill-opacity="0.88" stroke="#6366f1" stroke-opacity="0.35" />
+        <text x="${pL + pw - 213}" y="${pT + 46}" fill="#94a3b8" font-size="12">- - - Naive 1/N Curve (${vNaive.toFixed(3)})</text>
+        <text x="${pL + pw - 213}" y="${pT + 65}" fill="#10b981" font-size="12">─── + Industry Diversification</text>
+        <text x="${pL + pw - 213}" y="${pT + 84}" fill="#6366f1" font-size="12" font-weight="bold">━━━ + Correlation Control (${vSmart.toFixed(3)})</text>
+
+        <text x="${pL + pw / 2}" y="${H - 10}" text-anchor="middle" fill="${themeText()}" font-size="12.5" font-weight="bold">Number of Constituent Assets (N = ${N})</text>
+        <text x="16" y="${pT + ph / 2}" text-anchor="middle" fill="${themeText()}" font-size="12.5" font-weight="bold" transform="rotate(-90 16 ${pT + ph / 2})">Portfolio Variance (σ²_p)</text>
+      `;
+    }
+
+    // Related Work Data
+    const rwEras = [
+      {
+        title: '1. Static & Stochastic MPT',
+        years: '1952 – 2013',
+        cites: 'Markowitz [1952]; Choueifaty et al. [2013]; Fernholz & Karatzas [2005]',
+        summary: 'Markowitz established mean-variance optimization, and Stochastic Portfolio Theory (Fernholz & Karatzas) added dynamic adaptability—but both suffer from parameter estimation errors, static assumptions, or the curse of dimensionality across hundreds of stocks.'
+      },
+      {
+        title: '2. Deep RL Portfolio Agents',
+        years: '1998 – 2023',
+        cites: 'Moody et al. [1998]; Deng et al. [2016]; Hambly et al. [2023]',
+        summary: 'Neural policy networks directly map time series to trading actions without explicit return forecasting. Yet as Hambly et al. [2023] showed in their comprehensive RL-in-finance survey, performance is bottlenecked by oversimplified hand-crafted reward functions.'
+      },
+      {
+        title: '3. Inverse RL Foundations',
+        years: '2000 – 2016',
+        cites: 'Ng & Russell [2000]; Ziebart et al. [2008]; Finn et al. [2016]',
+        summary: 'IRL infers implicit reward functions from expert trajectories instead of manual reward engineering. However, real hedge-fund expert trajectories are scarce/proprietary—SmartFolio solves this via Heuristic Greedy Expert Generation!'
+      },
+      {
+        title: '4. GNNs in Finance & RL',
+        years: '2018 – 2022',
+        cites: 'Chen et al. [2018]; Xiang et al. [2022]; AlphaStock [Wang et al., 2019]; DeepTrader [Wang et al., 2021]',
+        summary: 'GCNs and Temporal Heterogeneous GNNs model corporate links and cross-asset correlations for RL trading. SmartFolio advances these by unifying explicit Sector Hierarchy graphs + Signed (+ / −) Tail/Threshold Correlation graphs via hierarchical fusion.'
+      },
+      {
+        title: '5. Hybrid Knowledge + SmartFolio',
+        years: '2018 – 2025',
+        cites: 'Xiong et al. [2018]; FinRL [Liu et al., 2021] → SmartFolio (IJCAI-25)',
+        summary: 'Extends practical hybrid RL frameworks by coupling interpretable financial heuristics (Alg. 1), 4-objective Lagrangian MaxEntIRL reward learning, and 8-head HGAT PPO policy optimization.'
+      }
+    ];
+
+    function selectRw(idx) {
+      document.getElementById('rwTabs').innerHTML = rwEras.map((e, i) => `
+        <div onclick="selectRw(${i})" class="subcard" style="cursor:pointer;border-color:${i === idx ? 'var(--sf-primary)' : 'var(--sf-border)'};background:${i === idx ? 'var(--sf-primary-soft)' : 'var(--sf-surface-2)'}">
+          <div class="mono text-primary" style="font-size:11px;font-weight:700;">${e.years}</div>
+          <div style="font-weight:700;font-size:12.5px;margin-top:3px;">${e.title}</div>
+        </div>
+      `).join('');
+      const cur = rwEras[idx];
+      document.getElementById('rwDetail').innerHTML = `
+        <div><strong class="text-primary">${cur.title} (${cur.years})</strong> — <span class="mono">${cur.cites}</span></div>
+        <p style="margin-top:5px;">${cur.summary}</p>
+      `;
+    }
+
+    // ========================================================================
+    // TAB 2: INTERACTIVE FIGURE 2 & ALGORITHM 1 STEPPER
+    // ========================================================================
+    const fig2Notes = {
+      a: `<strong class="text-cyan">(a) Data Preparation Stage:</strong> Daily Open, High, Low, Close, Prev Close &amp; Volume are standardized with a <strong>20-day rolling window</strong> and grouped via <strong>k-means clustering</strong> for intra-group normalization. Every month, SmartFolio builds 3 N×N adjacency matrices: <code>A_ind</code> (same sector = 1), <code>A_pos</code> (Pearson <code>ρ_ij &gt; 0.2</code>), and <code>A_neg</code> (Pearson <code>ρ_ij &lt; −0.2</code>), packaged as PyTorch Geometric <code>Data</code> objects.`,
+      b: `<strong class="text-primary">(b) Maximum Entropy IRL Training Stage:</strong> Algorithm 1 uses domain heuristics (max sector share <code>α</code>, max correlation <code>γ</code>) to generate binary expert portfolios <code>{τ̂_1 … τ̂_N}</code>. The 4-stream Reward Network <code>R_θ(s,a)</code> compares expert trajectories against agent rollouts <code>{τ_1 … τ_N}</code>, updating <code>θ</code> via gradient descent with clipping on the MaxEntIRL loss <code>ℒ(θ)</code> while integrating the 4-objective reward <code>R_total</code>.`,
+      c: `<strong style="color:#c084fc">(c) HGAT Actor Network &amp; PPO Stage:</strong> Three parallel <strong>8-head, 128-dim Multi-Head GAT</strong> encoders extract relational embeddings from <code>A_ind, A_pos, A_neg</code>, which are concatenated through MLPs and fused with a <strong>Residual Linear</strong> raw-feature skip connection via adaptive weights <code>β_k</code>. The Softmax Generator outputs portfolio weights <code>w_t</code> (Eq. 1), trained via Stable-Baselines3 <strong>PPO</strong>!`
+    };
+
+    function inspectFig2(part) {
+      ['a', 'b', 'c'].forEach(k => {
+        document.getElementById('f2_' + k).setAttribute('stroke-width', k === part ? '3.8' : '1.8');
+      });
+      document.getElementById('fig2Inspector').innerHTML = fig2Notes[part];
+    }
+
+    // Algorithm 1 Live Simulator
+    const candStocks = [
+      { id: 0, sym: 'NVDA', sec: 'Technology',  ret: 0.142 },
+      { id: 1, sym: 'AAPL', sec: 'Technology',  ret: 0.118 },
+      { id: 2, sym: 'MSFT', sec: 'Technology',  ret: 0.105 },
+      { id: 3, sym: 'BA',   sec: 'Industrials', ret: 0.094 },
+      { id: 4, sym: 'IBM',  sec: 'Technology',  ret: 0.089 },
+      { id: 5, sym: 'CAT',  sec: 'Industrials', ret: 0.081 },
+      { id: 6, sym: 'JPM',  sec: 'Financials',  ret: 0.076 },
+      { id: 7, sym: 'XOM',  sec: 'Energy',      ret: 0.068 }
+    ];
+    const corrMat = [
+      [ 1.00,  0.28,  0.62,  0.18,  0.71,  0.15,  0.20, -0.12],
+      [ 0.28,  1.00,  0.55,  0.22,  0.51,  0.19,  0.25, -0.08],
+      [ 0.62,  0.55,  1.00,  0.21,  0.58,  0.17,  0.24, -0.05],
+      [ 0.18,  0.22,  0.21,  1.00,  0.20,  0.52,  0.26,  0.14],
+      [ 0.71,  0.51,  0.58,  0.20,  1.00,  0.16,  0.19, -0.10],
+      [ 0.15,  0.19,  0.17,  0.52,  0.16,  1.00,  0.29,  0.18],
+      [ 0.20,  0.25,  0.24,  0.26,  0.19,  0.29,  1.00,  0.12],
+      [-0.12, -0.08, -0.05,  0.14, -0.10,  0.18,  0.12,  1.00]
+    ];
+    const algCode = [
+      "1: Rank all stocks based on r_t descending as C",
+      "2: Calculate K' ← ⌊α · K⌋",
+      "3: Initialize a_t ← 0 ∈ {0,1}^N and S ← ∅",
+      "4: while |S| < K and C ≠ ∅ do",
+      "5:   i ← C.pop()",
+      "6:   I_i ← {j | I[i,j] > 0} ∪ {i}",
+      "7:   k_i ← ∑_{j ∈ I_i} a_t[j]",
+      "8:   if k_i ≥ K' then",
+      "9:     continue   // Excluded: Industry Cap!",
+      "10:  if S ≠ ∅ then",
+      "11:    ρ_i ← (1/|S|) ∑_{j ∈ S} C[i,j]",
+      "12:    if ρ_i ≥ γ then",
+      "13:      continue // Excluded: High Correlation!",
+      "14:  a_t[i] ← 1 and S.add(i) // Selected!",
+      "15: return a_t"
+    ];
+
+    let algTrace = [];
+    let algPtr = 2; // start on step 3 (MSFT rejected!) so user immediately sees heuristic filtering in action
+    let algTimer = null;
+
+    function computeAlg1() {
+      const K = parseInt(document.getElementById('algK').value, 10);
+      const alpha = parseInt(document.getElementById('algAlpha').value, 10) / 100;
+      const gamma = parseInt(document.getElementById('algGamma').value, 10) / 100;
+      const Kp = Math.max(1, Math.floor(alpha * K));
+
+      document.getElementById('algKText').textContent = `${K} stocks`;
+      document.getElementById('algAlphaText').textContent = `${alpha.toFixed(2)} → K' = ⌊αK⌋ = ${Kp}`;
+      document.getElementById('algGammaText').textContent = gamma.toFixed(2);
+
+      const S = [];
+      const secCount = {};
+      algTrace = [];
+
+      candStocks.forEach(st => {
+        if (S.length >= K) {
+          algTrace.push({ ...st, ki: secCount[st.sec] || 0, rho: null, res: 'DONE', msg: `Portfolio quota |S| = ${K} is full! Loop terminates and returns binary action vector a_t (Line 15).`, lines: [4, 15] });
+          return;
+        }
+        const ki = secCount[st.sec] || 0;
+        if (ki >= Kp) {
+          algTrace.push({ ...st, ki, rho: null, res: 'CAP', msg: `REJECTED at Line 8–9: Sector "${st.sec}" already has k_i = ${ki} ≥ K' (${Kp}) stocks! Prevents sector concentration.`, lines: [5, 6, 7, 8, 9] });
+          return;
+        }
+        let rho = null;
+        if (S.length > 0) {
+          rho = S.reduce((sum, j) => sum + corrMat[st.id][j], 0) / S.length;
+          if (rho >= gamma) {
+            algTrace.push({ ...st, ki, rho, res: 'CORR', msg: `REJECTED at Line 11–13: Mean correlation with S is ρ_i = ${rho.toFixed(2)} ≥ γ (${gamma.toFixed(2)})! Prevents correlated crash risk.`, lines: [5, 10, 11, 12, 13] });
+            return;
+          }
+        }
+        S.push(st.id);
+        secCount[st.sec] = ki + 1;
+        algTrace.push({ ...st, ki, rho, res: 'OK', msg: `ACCEPTED at Line 14: Sector count (${ki} < ${Kp}) and Avg Corr (${rho === null ? 'first stock' : rho.toFixed(2) + ' < ' + gamma.toFixed(2)}) both pass → a_t[${st.sym}] ← 1!`, lines: [5, 7, 11, 14] });
+      });
+
+      if (algPtr >= algTrace.length) algPtr = algTrace.length - 1;
+      drawAlg1();
+    }
+
+    function stepAlg(d) {
+      algPtr = Math.max(0, Math.min(algTrace.length - 1, algPtr + d));
+      drawAlg1();
+    }
+    function resetAlg() {
+      if (algTimer) toggleAlgAuto();
+      algPtr = 0;
+      drawAlg1();
+    }
+    function toggleAlgAuto() {
+      const btn = document.getElementById('algAutoBtn');
+      if (algTimer) {
+        clearInterval(algTimer);
+        algTimer = null;
+        btn.textContent = '▶ Auto-Play Steps';
+      } else {
+        btn.textContent = '⏸ Pause';
+        algTimer = setInterval(() => {
+          algPtr = (algPtr + 1) % algTrace.length;
+          drawAlg1();
+        }, 1400);
+      }
+    }
+
+    function drawAlg1() {
+      const cur = algTrace[algPtr];
+      document.getElementById('algPseudocode').innerHTML = algCode.map((txt, idx) => `
+        <div class="alg-line ${cur.lines.includes(idx + 1) ? 'active' : ''}">${txt}</div>
+      `).join('');
+
+      document.getElementById('algLiveExplain').innerHTML = `
+        <strong>Step ${algPtr + 1} / ${algTrace.length} — Popped Candidate <code>${cur.sym}</code> (${cur.sec}, Return +${(cur.ret * 100).toFixed(1)}%):</strong><br/>
+        <span>${cur.msg}</span>
+      `;
+
+      document.getElementById('algTableBody').innerHTML = algTrace.map((r, idx) => {
+        const seen = idx <= algPtr;
+        let pill = '<span class="muted">Queued…</span>';
+        if (seen) {
+          if (r.res === 'OK')   pill = '<span class="pill pill-emerald">a_t = 1 ✓ Selected</span>';
+          if (r.res === 'CAP')  pill = '<span class="pill pill-amber">a_t = 0 (Sector Cap)</span>';
+          if (r.res === 'CORR') pill = '<span class="pill pill-rose">a_t = 0 (Corr ≥ γ)</span>';
+          if (r.res === 'DONE') pill = '<span class="muted">a_t = 0 (|S| = K Full)</span>';
+        }
+        return `
+          <tr onclick="algPtr=${idx};drawAlg1()" class="clickable-row ${idx === algPtr ? 'highlight-row' : ''}">
+            <td class="mono">#${idx + 1}</td>
+            <td><strong>${r.sym}</strong></td>
+            <td>${r.sec}</td>
+            <td class="mono text-emerald">+${(r.ret * 100).toFixed(1)}%</td>
+            <td class="mono">${seen ? r.ki : '—'}</td>
+            <td class="mono">${seen && r.rho !== null ? r.rho.toFixed(2) : '—'}</td>
+            <td>${pill}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ========================================================================
+    // TAB 3: 4-OBJECTIVE REWARD & MAXENT-IRL MONITOR
+    // ========================================================================
+    let lam = [0.40, 0.25, 0.20, 0.15];
+    function setLambdas(arr) {
+      lam = arr;
+      calcRewards();
+    }
+
+    function calcRewards() {
+      const pv  = parseInt(document.getElementById('inPv').value, 10) / 100;
+      const sec = parseInt(document.getElementById('inSec').value, 10) / 100;
+      const pos = parseInt(document.getElementById('inPos').value, 10) / 100;
+      const neg = parseInt(document.getElementById('inNeg').value, 10) / 100;
+
+      document.getElementById('lblPv').textContent  = pv.toFixed(2) + '×';
+      document.getElementById('lblSec').textContent = Math.round(sec * 100) + '%' + (sec > 0.65 ? ' (Concentrated!)' : ' (Diversified)');
+      document.getElementById('lblPos').textContent = 'ρ = +' + pos.toFixed(2);
+      document.getElementById('lblNeg').textContent = 'ρ = −' + neg.toFixed(2);
+
+      const r1 = Math.log(pv);
+      const other = (1 - sec) / 3;
+      const ps = [sec, other, other, other].filter(x => x > 1e-5);
+      const r2 = -ps.reduce((s, p) => s + p * Math.log(p), 0);
+      const r3 = -0.24 * pos;
+      const r4 =  0.24 * neg;
+      const rTot = lam[0] * r1 + lam[1] * r2 + lam[2] * r3 + lam[3] * r4;
+
+      const el1 = document.getElementById('outR1');
+      el1.textContent = (r1 >= 0 ? '+' : '') + r1.toFixed(4);
+      el1.className = 'pill mono ' + (r1 >= 0 ? 'pill-emerald' : 'pill-rose');
+      document.getElementById('outR2').textContent = '+' + r2.toFixed(4);
+      document.getElementById('outR3').textContent = r3.toFixed(4);
+      document.getElementById('outR4').textContent = '+' + r4.toFixed(4);
+      document.getElementById('outRtot').textContent =
+        `R_total = ${(rTot >= 0 ? '+' : '') + rTot.toFixed(4)}   [λ = ${lam.map(x => x.toFixed(2)).join(', ')}]`;
+    }
+
+    let irlEp = 40;
+    function advanceIrlEpoch() {
+      irlEp = irlEp >= 200 ? 20 : irlEp + 20;
+      drawIrlMonitor();
+    }
+
+    function drawIrlMonitor() {
+      const p = irlEp / 200;
+      const rExp = 0.78 + 0.14 * p;
+      const rAgt = 0.28 + 0.61 * p;
+      const loss = 0.75 * Math.exp(-2.0 * p) + 0.07;
+      const betas = [
+        (0.25 + 0.08 * p),
+        (0.25 + 0.04 * p),
+        (0.25 - 0.05 * p),
+        (0.25 - 0.07 * p)
+      ];
+      const names = ['β_base', 'β_ind', 'β_pos', 'β_neg'];
+      const cols  = ['#6366f1', '#06b6d4', '#f43f5e', '#10b981'];
+
+      const betaBars = betas.map((b, i) => {
+        const bx = 250 + i * 50;
+        const bh = Math.round(b * 240);
+        return `
+          <rect x="${bx}" y="${145 - bh}" width="32" height="${bh}" rx="5" fill="${cols[i]}" />
+          <text x="${bx + 16}" y="${139 - bh}" text-anchor="middle" fill="${themeText()}" font-size="11.5" font-weight="bold">${b.toFixed(2)}</text>
+          <text x="${bx + 16}" y="164" text-anchor="middle" fill="${themeMuted()}" font-size="11.5">${names[i]}</text>
+        `;
+      }).join('');
+
+      document.getElementById('irlMonitorSvg').innerHTML = `
+        <text x="14" y="22" fill="${themeText()}" font-size="13" font-weight="bold">Epoch ${irlEp}/200 — Loss ℒ(θ) = ${loss.toFixed(3)}</text>
+        <text x="250" y="22" fill="${themeText()}" font-size="13" font-weight="bold">4-Stream Softmax Weights β_k</text>
+
+        <!-- Expert vs Agent Reward Bars -->
+        <rect x="28" y="${145 - rExp * 110}" width="58" height="${rExp * 110}" rx="7" fill="#10b981" />
+        <text x="57" y="${138 - rExp * 110}" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">${rExp.toFixed(2)}</text>
+        <text x="57" y="164" text-anchor="middle" fill="${themeText()}" font-size="12">Expert R_θ</text>
+
+        <rect x="118" y="${145 - rAgt * 110}" width="58" height="${rAgt * 110}" rx="7" fill="#6366f1" />
+        <text x="147" y="${138 - rAgt * 110}" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="bold">${rAgt.toFixed(2)}</text>
+        <text x="147" y="164" text-anchor="middle" fill="${themeText()}" font-size="12">Agent R_θ</text>
+
+        <line x1="14" y1="145" x2="446" y2="145" stroke="${themeMuted()}" stroke-opacity="0.4" />
+        ${betaBars}
+      `;
+    }
+
+    // ========================================================================
+    // TAB 4: HGAT 3-GRAPH INTERACTIVE STUDIO
+    // ========================================================================
+    const gNodes = [
+      { id: 0, sym: 'AAPL', sec: 'Tech',        x: 105, y: 72,  logit: 1.48 },
+      { id: 1, sym: 'IBM',  sec: 'Tech',        x: 250, y: 52,  logit: 0.96 },
+      { id: 2, sym: 'NVDA', sec: 'Tech',        x: 175, y: 162, logit: 1.65 },
+      { id: 3, sym: 'BA',   sec: 'Industrials', x: 395, y: 74,  logit: 0.90 },
+      { id: 4, sym: 'CAT',  sec: 'Industrials', x: 445, y: 185, logit: 1.15 },
+      { id: 5, sym: 'GOLD', sec: 'Defensive',   x: 300, y: 252, logit: 1.28 },
+      { id: 6, sym: 'UTIL', sec: 'Defensive',   x: 108, y: 252, logit: 1.08 }
+    ];
+    const gCorrs = [
+      [0, 1,  0.34], [0, 2,  0.49], [1, 2,  0.26], [3, 4,  0.42],
+      [0, 3,  0.23], [2, 5, -0.39], [0, 6, -0.31], [4, 5, -0.24],
+      [1, 6, -0.17], [2, 4,  0.19]
+    ];
+    let gLayer = 'all';
+    let gSel = 2;
+
+    function setGraphLayer(l) {
+      gLayer = l;
+      ['all', 'ind', 'pos', 'neg'].forEach(k => {
+        document.getElementById('gbtn_' + k).className = k === l ? 'btn btn-primary' : 'btn';
+      });
+      drawHGAT();
+    }
+
+    function drawHGAT() {
+      const th = parseInt(document.getElementById('hgatTh').value, 10) / 100;
+      document.getElementById('hgatThLbl').textContent = th.toFixed(2) + (th === 0.20 ? ' (Paper Default)' : '');
+
+      const exps = gNodes.map(n => Math.exp(n.logit));
+      const sumE = exps.reduce((a, b) => a + b, 0);
+      const wts  = exps.map(e => e / sumE);
+
+      let edges = '';
+      const activeNeighbors = [];
+
+      // Industry Edges
+      for (let i = 0; i < gNodes.length; i++) {
+        for (let j = i + 1; j < gNodes.length; j++) {
+          if (gNodes[i].sec === gNodes[j].sec && (gLayer === 'all' || gLayer === 'ind')) {
+            const hi = (i === gSel || j === gSel);
+            edges += `<line x1="${gNodes[i].x}" y1="${gNodes[i].y}" x2="${gNodes[j].x}" y2="${gNodes[j].y}" stroke="#6366f1" stroke-width="${hi ? 3.2 : 1.8}" stroke-opacity="${hi ? 0.95 : 0.45}" />`;
+            if (hi) {
+              const nb = i === gSel ? gNodes[j] : gNodes[i];
+              activeNeighbors.push(`<span class="text-primary">● A_ind</span> → <strong>${nb.sym}</strong> (Same Sector: ${nb.sec})`);
+            }
+          }
+        }
+      }
+
+      // Correlation Edges
+      gCorrs.forEach(([i, j, r]) => {
+        const hi = (i === gSel || j === gSel);
+        if (r > th && (gLayer === 'all' || gLayer === 'pos')) {
+          edges += `<line x1="${gNodes[i].x}" y1="${gNodes[i].y + 5}" x2="${gNodes[j].x}" y2="${gNodes[j].y + 5}" stroke="#f43f5e" stroke-width="${hi ? 3 : 1.8}" stroke-dasharray="6,4" stroke-opacity="${hi ? 0.95 : 0.5}" />`;
+          if (hi) {
+            const nb = i === gSel ? gNodes[j] : gNodes[i];
+            activeNeighbors.push(`<span class="text-rose">● A_pos</span> → <strong>${nb.sym}</strong> (ρ = +${r.toFixed(2)} &gt; +${th.toFixed(2)})`);
+          }
+        } else if (r < -th && (gLayer === 'all' || gLayer === 'neg')) {
+          edges += `<line x1="${gNodes[i].x}" y1="${gNodes[i].y}" x2="${gNodes[j].x}" y2="${gNodes[j].y}" stroke="#10b981" stroke-width="${hi ? 3.2 : 2}" stroke-dasharray="3,3" stroke-opacity="${hi ? 0.95 : 0.55}" />`;
+          if (hi) {
+            const nb = i === gSel ? gNodes[j] : gNodes[i];
+            activeNeighbors.push(`<span class="text-emerald">● A_neg</span> → <strong>${nb.sym}</strong> (ρ = ${r.toFixed(2)} &lt; −${th.toFixed(2)}, Hedge Link!)`);
+          }
+        }
+      });
+
+      const nodeCircles = gNodes.map((n, idx) => {
+        const sel = idx === gSel;
+        return `
+          <g onclick="gSel=${idx};drawHGAT()" style="cursor:pointer;">
+            <circle cx="${n.x}" cy="${n.y}" r="${sel ? 30 : 24}" fill="${themeSurface()}" stroke="${sel ? '#10b981' : '#6366f1'}" stroke-width="${sel ? 3.8 : 2}" />
+            <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="${themeText()}" font-size="12.5" font-weight="bold">${n.sym}</text>
+            <text x="${n.x}" y="${n.y + 14}" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">${(wts[idx] * 100).toFixed(1)}%</text>
+          </g>
+        `;
+      }).join('');
+
+      document.getElementById('hgatSvg').innerHTML = `
+        ${edges}
+        ${nodeCircles}
+        <text x="16" y="308" fill="#6366f1" font-size="12" font-weight="bold">━━ Industry A_ind</text>
+        <text x="185" y="308" fill="#f43f5e" font-size="12" font-weight="bold">- - - Pos-Corr A_pos (+1)</text>
+        <text x="368" y="308" fill="#10b981" font-size="12" font-weight="bold">···· Neg-Corr A_neg (−1)</text>
+      `;
+
+      const cur = gNodes[gSel];
+      document.getElementById('hgatNodeCard').innerHTML = `
+        <div class="row-between">
+          <strong>Focused Node: ${cur.sym} (${cur.sec})</strong>
+          <span class="pill pill-emerald mono">Eq.(1) Weight w_t = ${(wts[gSel] * 100).toFixed(1)}%</span>
+        </div>
+        <div class="muted" style="font-size:12px;">Heterogeneous Fusion Attention: <code>β_{ind, pos, neg, raw} = [0.33, 0.23, 0.27, 0.17]</code></div>
+        <div style="font-size:12.5px;margin-top:4px;">
+          ${activeNeighbors.length ? activeNeighbors.map(x => `<div>${x}</div>`).join('') : '<div class="muted">No active graph edges at this threshold — Residual Linear raw features carry representation!</div>'}
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // TAB 5: ALL 384 TABLE 1 METRICS & TABLE 2 / FIGURE 3 ABLATION
+    // ========================================================================
+    const t1DB = {
+      CSI300: {
+        note: '<strong>CSI 300 Takeaways (Sec 4.2):</strong> SmartFolio achieves <strong>#1 ARR (0.491)</strong> (+31.9% over iTransformer 0.372; +27.5% over DeepTrader 0.385), <strong>#1 Sharpe Ratio (1.777)</strong>, and <strong>#1 Calmar Ratio (5.134)</strong>, with shallow MDD (-0.095, second only to ALSTM -0.073).',
+        rows: [
+          ['LSTM', 'DL', 0.104, 0.243, -0.173, 0.431, 0.605, 0.536],
+          ['GRU', 'DL', 0.166, 0.234, -0.154, 0.707, 1.076, 0.779],
+          ['ALSTM', 'DL', 0.287, 0.198, -0.073, 1.444, 3.904, 1.442],
+          ['Transformer', 'DL', 0.235, 0.221, -0.158, 1.065, 1.492, 1.112],
+          ['PatchTST', 'DL', 0.308, 0.243, -0.141, 1.265, 2.174, 1.213],
+          ['DLinear', 'DL', 0.192, 0.287, -0.143, 0.669, 1.341, 0.816],
+          ['iTransformer', 'DL', 0.372, 0.309, -0.148, 1.203, 2.498, 1.184],
+          ['Crossformer', 'DL', 0.359, 0.234, -0.157, 1.532, 2.280, 1.520],
+          ['MASTER', 'DL', 0.194, 0.223, -0.107, 0.869, 1.816, 0.960],
+          ['AlphaStock', 'RL', 0.308, 0.215, -0.105, 1.431, 2.924, 1.360],
+          ['DeepTrader', 'RL', 0.385, 0.293, -0.162, 1.313, 2.377, 1.323],
+          ['DeepPocket', 'RL', 0.207, 0.203, -0.135, 1.016, 1.528, 1.029],
+          ['GPT4TS', 'LLM', 0.333, 0.330, -0.198, 1.009, 1.682, 1.103],
+          ['TIME-LLM', 'LLM', 0.370, 0.323, -0.209, 1.145, 1.771, 1.205],
+          ['aLLM4TS', 'LLM', 0.312, 0.331, -0.177, 0.943, 1.764, 1.057],
+          ['SmartFolio (*Ours)', 'OURS', 0.491, 0.225, -0.095, 1.777, 5.134, 0.381]
+        ]
+      },
+      NASDAQ100: {
+        note: '<strong>NASDAQ 100 Takeaways (Sec 4.2):</strong> SmartFolio dominates with <strong>#1 ARR (0.432)</strong> (+67.4% over Transformer 0.258), <strong>#1 Sharpe Ratio (1.978)</strong>, and <strong>#1 Calmar Ratio (3.449)</strong>. Authors note IR (0.433) trails PatchTST (1.279), highlighting future benchmark-tracking refinements.',
+        rows: [
+          ['LSTM', 'DL', 0.140, 0.165, -0.095, 0.8522, 1.470, 0.883],
+          ['GRU', 'DL', 0.229, 0.239, -0.148, 0.957, 1.542, 1.088],
+          ['ALSTM', 'DL', 0.235, 0.256, -0.172, 0.918, 1.370, 1.070],
+          ['Transformer', 'DL', 0.258, 0.271, -0.221, 0.951, 1.167, 1.074],
+          ['PatchTST', 'DL', 0.206, 0.173, -0.112, 1.190, 1.844, 1.279],
+          ['DLinear', 'DL', 0.081, 0.222, -0.181, 0.362, 0.444, 0.489],
+          ['iTransformer', 'DL', 0.088, 0.253, -0.163, 0.349, 0.544, 0.590],
+          ['Crossformer', 'DL', 0.192, 0.231, -0.128, 0.831, 1.498, 0.944],
+          ['MASTER', 'DL', 0.229, 0.194, -0.151, 1.180, 1.515, 1.219],
+          ['AlphaStock', 'RL', 0.131, 0.172, -0.123, 0.759, 1.065, 0.803],
+          ['DeepTrader', 'RL', 0.183, 0.196, -0.108, 0.924, 1.698, 1.161],
+          ['DeepPocket', 'RL', 0.106, 0.145, -0.097, 0.732, 1.099, 0.771],
+          ['GPT4TS', 'LLM', 0.242, 0.221, -0.077, 1.093, 3.116, 1.104],
+          ['TIME-LLM', 'LLM', 0.183, 0.246, -0.139, 0.745, 1.320, 0.896],
+          ['aLLM4TS', 'LLM', 0.183, 0.210, -0.119, 0.869, 1.538, 0.879],
+          ['SmartFolio (*Ours)', 'OURS', 0.432, 0.182, -0.125, 1.978, 3.449, 0.433]
+        ]
+      },
+      CSI500: {
+        note: '<strong>CSI 500 Takeaways (Sec 4.2):</strong> Extraordinary <strong>71.0% Annualized Return (0.710)</strong>—surpassing GPT4TS (0.519) by <strong>+36.8%</strong> and TIME-LLM (0.554) by <strong>+28.1%</strong>, alongside <strong>#1 Sharpe (1.847)</strong> and <strong>#1 Calmar (4.406)</strong>!',
+        rows: [
+          ['LSTM', 'DL', 0.161, 0.313, -0.199, 0.514, 0.808, 0.656],
+          ['GRU', 'DL', 0.135, 0.292, -0.199, 0.461, 0.677, 0.565],
+          ['ALSTM', 'DL', 0.240, 0.310, -0.279, 0.775, 0.861, 0.866],
+          ['Transformer', 'DL', 0.193, 0.306, -0.228, 0.629, 0.845, 0.695],
+          ['PatchTST', 'DL', 0.245, 0.281, -0.129, 0.872, 1.903, 0.875],
+          ['DLinear', 'DL', 0.347, 0.336, -0.174, 1.033, 1.987, 1.070],
+          ['iTransformer', 'DL', 0.218, 0.329, -0.149, 0.662, 1.461, 0.748],
+          ['Crossformer', 'DL', 0.307, 0.296, -0.187, 1.034, 1.635, 1.016],
+          ['MASTER', 'DL', 0.413, 0.333, -0.205, 1.241, 2.013, 1.201],
+          ['AlphaStock', 'RL', 0.051, 0.273, -0.172, 0.187, 0.297, 0.318],
+          ['DeepTrader', 'RL', 0.273, 0.331, -0.155, 0.825, 1.759, 1.002],
+          ['DeepPocket', 'RL', 0.141, 0.260, -0.174, 0.541, 0.809, 0.637],
+          ['GPT4TS', 'LLM', 0.519, 0.344, -0.200, 1.510, 2.590, 1.378],
+          ['TIME-LLM', 'LLM', 0.554, 0.342, -0.205, 1.617, 2.699, 1.470],
+          ['aLLM4TS', 'LLM', 0.376, 0.337, -0.247, 1.115, 1.523, 1.115],
+          ['SmartFolio (*Ours)', 'OURS', 0.710, 0.290, -0.161, 1.847, 4.406, 1.058]
+        ]
+      },
+      SP500: {
+        note: '<strong>S&amp;P 500 Takeaways (Sec 4.2):</strong> SmartFolio ranks <strong>#2 in ARR (0.250), SR (1.906), and CR (4.293)</strong> behind GPT4TS (0.321 ARR), while achieving dramatically lower volatility (<strong>0.117</strong> vs GPT4TS 0.157) and tight drawdown (<strong>-0.058</strong>).',
+        rows: [
+          ['LSTM', 'DL', 0.183, 0.126, -0.070, 1.450, 2.611, 1.416],
+          ['GRU', 'DL', 0.204, 0.131, -0.075, 1.558, 2.697, 1.456],
+          ['ALSTM', 'DL', 0.236, 0.151, -0.103, 1.556, 2.281, 1.546],
+          ['Transformer', 'DL', 0.244, 0.145, -0.102, 1.682, 2.376, 1.630],
+          ['PatchTST', 'DL', 0.176, 0.166, -0.087, 1.063, 2.024, 1.089],
+          ['DLinear', 'DL', 0.167, 0.150, -0.085, 1.111, 1.952, 1.095],
+          ['iTransformer', 'DL', 0.082, 0.156, -0.095, 0.523, 0.860, 0.644],
+          ['Crossformer', 'DL', 0.228, 0.141, -0.088, 1.613, 2.600, 1.537],
+          ['MASTER', 'DL', 0.150, 0.147, -0.079, 1.014, 1.896, 1.032],
+          ['AlphaStock', 'RL', 0.148, 0.118, -0.057, 1.257, 2.584, 1.236],
+          ['DeepTrader', 'RL', 0.171, 0.118, -0.049, 1.457, 3.467, 1.460],
+          ['DeepPocket', 'RL', 0.134, 0.116, -0.065, 1.156, 2.056, 1.147],
+          ['GPT4TS', 'LLM', 0.321, 0.157, -0.073, 2.034, 4.346, 1.872],
+          ['TIME-LLM', 'LLM', 0.130, 0.240, -0.155, 0.543, 0.842, 0.682],
+          ['aLLM4TS', 'LLM', 0.236, 0.159, -0.083, 1.481, 2.821, 1.396],
+          ['SmartFolio (*Ours)', 'OURS', 0.250, 0.117, -0.058, 1.906, 4.293, 1.184]
+        ]
+      }
+    };
+
+    let curDs = 'CSI300';
+    let curFam = 'ALL';
+    const colMap = { ARR: 2, AVol: 3, MDD: 4, SR: 5, CR: 6, IR: 7 };
+
+    function pickDataset(ds) {
+      curDs = ds;
+      document.querySelectorAll('.ds-tab').forEach(b => {
+        b.className = b.dataset.ds === ds ? 'btn btn-primary ds-tab' : 'btn ds-tab';
+      });
+      drawTable1();
+    }
+    function pickFam(f) {
+      curFam = f;
+      document.querySelectorAll('.fam-tab').forEach(b => {
+        b.className = b.dataset.f === f ? 'btn btn-primary fam-tab' : 'btn fam-tab';
+      });
+      drawTable1();
+    }
+
+    function drawTable1() {
+      const ds = t1DB[curDs];
+      document.getElementById('t1Commentary').innerHTML = ds.note;
+      const m = document.getElementById('t1Metric').value;
+      const ci = colMap[m];
+
+      let list = ds.rows.filter(r => curFam === 'ALL' || r[1] === curFam || r[1] === 'OURS').slice();
+      list.sort((a, b) => m === 'AVol' ? a[ci] - b[ci] : b[ci] - a[ci]);
+
+      const maxAbs = Math.max(...ds.rows.map(r => Math.abs(r[ci])));
+
+      document.getElementById('t1Body').innerHTML = list.map((r, rank) => {
+        const ours = r[1] === 'OURS';
+        let pct = (Math.abs(r[ci]) / maxAbs) * 100;
+        if (m === 'MDD')  pct = ((0.30 + r[ci]) / 0.30) * 100;
+        if (m === 'AVol') pct = ((0.38 - r[ci]) / 0.38) * 100;
+        pct = Math.max(8, Math.min(100, pct));
+
+        const barCol = ours ? 'linear-gradient(90deg,#6366f1,#10b981)' : '#64748b';
+        return `
+          <tr class="${ours ? 'highlight-row' : ''}">
+            <td>${rank === 0 ? '🏆 ' : ''}${r[0]}</td>
+            <td><span class="pill ${ours ? 'pill-emerald' : 'pill-primary'}">${r[1]}</span></td>
+            <td class="mono">${r[2].toFixed(3)}</td>
+            <td class="mono">${r[3].toFixed(3)}</td>
+            <td class="mono">${r[4].toFixed(3)}</td>
+            <td class="mono">${Number(r[5]).toFixed(3)}</td>
+            <td class="mono">${r[6].toFixed(3)}</td>
+            <td class="mono">${r[7].toFixed(3)}</td>
+            <td>
+              <div style="width:100%;height:9px;background:var(--sf-surface-2);border-radius:99px;overflow:hidden;">
+                <div style="width:${pct.toFixed(1)}%;height:100%;background:${barCol};border-radius:99px;"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Ablation Data (Table 2 + Figure 3)
+    const ablRows = [
+      { name: 'Full Model', arr: 0.554, sr: 1.923, mdd: -0.101, cr: 5.473, delta: 'Baseline', col: '#6366f1', pts: [1.00, 1.04, 1.12, 1.17, 1.14, 1.49, 1.56, 1.554],
+        desc: '<strong>Full SmartFolio Model:</strong> Best risk-adjusted trajectory—highest Calmar Ratio (<strong>5.473</strong>) and shallowest Maximum Drawdown (<strong>-10.1%</strong>) alongside 55.4% ARR.' },
+      { name: 'w/o RN', arr: 0.338, sr: 1.261, mdd: -0.113, cr: 2.986, delta: '−38.9% ARR', col: '#f43f5e', pts: [1.00, 0.99, 1.05, 1.08, 1.03, 1.30, 1.35, 1.338],
+        desc: '<strong>w/o Reward Network (Replace RN with Raw Portfolio Return):</strong> Catastrophic <strong>−38.9% drop in ARR</strong> and <strong>−34.4% drop in Sharpe Ratio</strong>! Proves learned multi-factor IRL rewards capture nonlinear dynamics far better than raw return.' },
+      { name: 'w/o MOR', arr: 0.536, sr: 1.868, mdd: -0.142, cr: 3.757, delta: '−3.2% ARR', col: '#f59e0b', pts: [1.00, 1.02, 1.10, 1.15, 1.06, 1.46, 1.54, 1.536],
+        desc: '<strong>w/o Multi-Objective Reward:</strong> Drawdown deepens sharply from -10.1% to <strong>-14.2%</strong> and Calmar plunges from 5.473 → 3.757.' },
+      { name: 'w/o InD', arr: 0.569, sr: 1.938, mdd: -0.150, cr: 3.781, delta: '+2.7% ARR / −48% MDD!', col: '#a855f7', pts: [1.00, 1.04, 1.14, 1.19, 1.03, 1.56, 1.60, 1.569],
+        desc: '<strong>w/o Industry Diversification:</strong> Classic risk-return trap! Removing sector caps slightly boosts raw ARR (+2.7%), BUT causes the worst drawdown (<strong>-15.0%</strong> vs -10.1%) and slashes Calmar Ratio to 3.781.' },
+      { name: 'w/o COR', arr: 0.482, sr: 1.674, mdd: -0.115, cr: 4.165, delta: '−13.0% ARR', col: '#06b6d4', pts: [1.00, 1.01, 1.08, 1.13, 1.07, 1.40, 1.49, 1.482],
+        desc: '<strong>w/o Correlation Control:</strong> Turning off R_pos &amp; R_neg reduces both ARR and Sharpe Ratio by <strong>~12.9%</strong> due to simultaneous drawdowns of correlated stocks.' },
+      { name: 'w/o HGAT', arr: 0.448, sr: 1.666, mdd: -0.101, cr: 4.415, delta: '−19.1% ARR', col: '#10b981', pts: [1.00, 1.01, 1.07, 1.11, 1.08, 1.37, 1.46, 1.448],
+        desc: '<strong>w/o HGAT (Replace Graph Policy with MLP):</strong> ARR drops by <strong>19.1%</strong> (0.554 → 0.448), confirming that explicit graph attention over market topology is essential.' }
+    ];
+    let ablSel = 0;
+
+    function drawAblationChart() {
+      document.getElementById('t2Body').innerHTML = ablRows.map((r, i) => `
+        <tr onclick="ablSel=${i};drawAblationChart()" class="clickable-row ${i === ablSel ? 'highlight-row' : ''}">
+          <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.col};margin-right:6px;"></span>${r.name}</td>
+          <td class="mono">${r.arr.toFixed(3)}</td>
+          <td class="mono">${r.sr.toFixed(3)}</td>
+          <td class="mono">${r.mdd.toFixed(3)}</td>
+          <td class="mono">${r.cr.toFixed(3)}</td>
+          <td class="mono" style="font-size:11.5px;">${r.delta}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('t2Explain').innerHTML = ablRows[ablSel].desc;
+
+      const W = 520, H = 265, pL = 44, pR = 20, pT = 18, pB = 34;
+      const pw = W - pL - pR, ph = H - pT - pB;
+      const mos = ['24-01', '24-03', '24-05', '24-07', '24-08', '24-10', '24-11', '25-01'];
+      const mkt = [1.00, 1.02, 1.04, 1.00, 0.95, 1.17, 1.15, 1.14];
+      const xOf = i => pL + (i / 7) * pw;
+      const yOf = v => pT + (1 - (v - 0.92) / (1.64 - 0.92)) * ph;
+      const pathOf = arr => arr.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xOf(i).toFixed(1)} ${yOf(v).toFixed(1)}`).join(' ');
+
+      const paths = ablRows.map((r, i) => `
+        <path d="${pathOf(r.pts)}" fill="none" stroke="${r.col}" stroke-width="${i === ablSel ? 3.8 : 1.7}" stroke-opacity="${i === ablSel ? 1 : 0.42}" />
+      `).join('');
+
+      const xTicks = mos.map((m, i) => `<text x="${xOf(i)}" y="${H - 10}" text-anchor="middle" fill="${themeMuted()}" font-size="11.5">${m}</text>`).join('');
+      const yTicks = [1.0, 1.2, 1.4, 1.6].map(v => `
+        <line x1="${pL}" y1="${yOf(v)}" x2="${pL + pw}" y2="${yOf(v)}" stroke="${themeMuted()}" stroke-opacity="0.16" />
+        <text x="${pL - 8}" y="${yOf(v) + 4}" text-anchor="end" fill="${themeMuted()}" font-size="11.5">${v.toFixed(1)}x</text>
+      `).join('');
+
+      document.getElementById('fig3Svg').innerHTML = `
+        ${yTicks}
+        <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${pT + ph}" stroke="${themeMuted()}" />
+        <line x1="${pL}" y1="${pT + ph}" x2="${pL + pw}" y2="${pT + ph}" stroke="${themeMuted()}" />
+        <path d="${pathOf(mkt)}" fill="none" stroke="${themeMuted()}" stroke-width="2" stroke-dasharray="5,4" />
+        ${paths}
+        ${xTicks}
+        <text x="${pL + 10}" y="${pT + 16}" fill="${ablRows[ablSel].col}" font-size="12.5" font-weight="bold">● Selected: ${ablRows[ablSel].name} (Terminal: ${ablRows[ablSel].pts[7].toFixed(2)}x)</text>
+        <text x="${pL + 10}" y="${pT + 34}" fill="${themeMuted()}" font-size="12">- - - CSI 300 Market Index (1.14x)</text>
+      `;
+    }
+
+    // ========================================================================
+    // TAB 6: BULL (2024.09) VS BEAR (2024.10) CASE STUDIES (FIGURES 4 & 5)
+    // ========================================================================
+    let curRegime = 'bull';
+    function switchRegime(r) {
+      curRegime = r;
+      document.getElementById('regBullBtn').className = r === 'bull' ? 'btn btn-emerald' : 'btn';
+      document.getElementById('regBearBtn').className = r === 'bear' ? 'btn btn-primary' : 'btn';
+      drawCaseStudies();
+    }
+
+    function makeSectorSvg(groups) {
+      const pos = [{ x: 68, y: 65 }, { x: 172, y: 68 }, { x: 120, y: 158 }];
+      let s = `
+        <line x1="68" y1="65" x2="172" y2="68" stroke="${themeMuted()}" stroke-opacity="0.35" stroke-width="1.5" />
+        <line x1="68" y1="65" x2="120" y2="158" stroke="${themeMuted()}" stroke-opacity="0.35" stroke-width="1.5" />
+        <line x1="172" y1="68" x2="120" y2="158" stroke="${themeMuted()}" stroke-opacity="0.35" stroke-width="1.5" />
+      `;
+      groups.forEach((g, i) => {
+        const p = pos[i];
+        s += `
+          <circle cx="${p.x}" cy="${p.y}" r="${g.r}" fill="${g.col}" fill-opacity="0.24" stroke="${g.col}" stroke-width="2.2" />
+          <text x="${p.x}" y="${p.y - 4}" text-anchor="middle" fill="${themeText()}" font-size="12" font-weight="bold">${g.name}</text>
+          <text x="${p.x}" y="${p.y + 12}" text-anchor="middle" fill="${g.col}" font-size="12" font-weight="bold">${g.pct}</text>
+          <text x="${p.x}" y="${p.y + 26}" text-anchor="middle" fill="${themeMuted()}" font-size="10.5">${g.sample}</text>
+        `;
+      });
+      return s;
+    }
+
+    function makeHeatmapSvg(type) {
+      const N = 10, cell = 17.5, ox = 34, oy = 10;
+      const tickers = type.startsWith('bull')
+        ? ['0776', '0876', '2460', '0122', '0011', '0016', '0115', '1878', '1881', '1998']
+        : ['2027', '2230', '2594', '0031', '0660', '1088', '1288', '1877', '1988', '1998'];
+      let cells = '';
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          let rho = 0;
+          if (r === c) rho = 1.0;
+          else if (type === 'bull_full') rho = ((r * 3 + c) % 4 === 0) ? -0.28 : 0.22;
+          else if (type === 'bull_abl')  rho = (r >= 3 && c >= 3) ? 0.86 : 0.36; // 7-bank dark red block in Fig 4d!
+          else if (type === 'bear_full') rho = ((r + c) % 2 === 0) ? -0.52 : 0.16; // strong blue negative-corr hedges in Fig 5c!
+          else if (type === 'bear_abl')  rho = (r >= 2 && c >= 2) ? 0.82 : 0.42; // solid dark red crash block in Fig 5d!
+
+          const col = rho >= 0 ? '#f43f5e' : '#3b82f6';
+          const op  = Math.min(0.95, Math.max(0.16, Math.abs(rho)));
+          cells += `<rect x="${ox + c * cell}" y="${oy + r * cell}" width="${cell - 1.5}" height="${cell - 1.5}" rx="2" fill="${col}" fill-opacity="${op.toFixed(2)}"><title>[${tickers[r]}, ${tickers[c]}] ρ = ${rho.toFixed(2)}</title></rect>`;
+        }
+        if (r % 2 === 0) {
+          cells += `<text x="${ox - 4}" y="${oy + r * cell + 12}" text-anchor="end" fill="${themeMuted()}" font-size="10">${tickers[r]}</text>`;
+        }
+      }
+      return `${cells}<text x="122" y="204" text-anchor="middle" fill="${themeMuted()}" font-size="11.5">Red = +Corr | Blue = −Corr Hedge</text>`;
+    }
+
+    function drawCaseStudies() {
+      if (curRegime === 'bull') {
+        document.getElementById('regNarrative').innerHTML = `
+          <strong>Bull Market Dynamic (September 2024 — Figure 4):</strong> During China's massive Sept 2024 stimulus rally, <strong>Full SmartFolio</strong> captures <em>momentum continuation</em> while spreading weights evenly across Healthcare (<code>300122.SZ</code>), Lithium/Growth (<code>002460.SZ</code>), Brokers (<code>000776.SZ, 601881.SH</code>), Airlines/Utilities (<code>600115.SH, 600011.SH</code>). Meanwhile, <strong>w/o RN</strong> crowds 70%+ into a single correlated block of state/commercial banks (<code>601009, 601166, 601229, 601288, 601818, 601939, 601988.SH</code> — giant crimson block in Fig 4d!).
+        `;
+        document.getElementById('fullBadge').textContent = 'Momentum Continuation + Diversified';
+        document.getElementById('ablBadge').textContent  = '72% Crowded in Correlated Banks';
+        document.getElementById('fullSecSvg').innerHTML = makeSectorSvg([
+          { name: 'Bio/Growth', pct: '36%', r: 34, col: '#10b981', sample: '300122, 002460' },
+          { name: 'Brokers',    pct: '34%', r: 33, col: '#6366f1', sample: '000776, 601881' },
+          { name: 'Util/Air',   pct: '30%', r: 30, col: '#f59e0b', sample: '600011, 600115' }
+        ]);
+        document.getElementById('ablSecSvg').innerHTML = makeSectorSvg([
+          { name: 'Bio',        pct: '18%', r: 21, col: '#10b981', sample: '300122.SZ' },
+          { name: 'Banks!',     pct: '72%', r: 47, col: '#f43f5e', sample: '601166..601988' },
+          { name: 'Other',      pct: '10%', r: 16, col: '#94a3b8', sample: '000776.SZ' }
+        ]);
+        document.getElementById('fullHeatSvg').innerHTML = makeHeatmapSvg('bull_full');
+        document.getElementById('ablHeatSvg').innerHTML  = makeHeatmapSvg('bull_abl');
+        document.getElementById('fullCap').textContent = 'Fig 4(a,c): Low off-diagonal correlation across cyclical & defensive growth sectors.';
+        document.getElementById('ablCap').textContent  = 'Fig 4(b,d): Huge dark-red 7×7 correlation block — extreme single-sector fragility.';
+      } else {
+        document.getElementById('regNarrative').innerHTML = `
+          <strong>Bear Market Pullback (October 2024 — Figure 5):</strong> When the market pulls back in Oct 2024, <strong>Full SmartFolio</strong> automatically activates <em>mean-reversion &amp; negative-correlation hedging</em>—rotating into undervalued, negatively correlated stocks across AI, EVs, Machinery, Coal &amp; Glass (<code>002230.SZ, 002594.SZ, 600031.SH, 601088.SH, 600660.SH</code> — vivid blue bands in Fig 5c!). Conversely, <strong>w/o RN</strong> keeps chasing momentum in tightly coupled financials/insurers (<code>601318, 601628, 601878, 601881.SH</code>), suffering synchronized losses!
+        `;
+        document.getElementById('fullBadge').textContent = 'Mean-Reversion + Blue Neg-Corr Hedges';
+        document.getElementById('ablBadge').textContent  = 'Momentum-Chasing Into Synchronized Drop';
+        document.getElementById('fullSecSvg').innerHTML = makeSectorSvg([
+          { name: 'Coal/Util', pct: '35%', r: 33, col: '#06b6d4', sample: '601088, 601877' },
+          { name: 'EV/AI/Mfg', pct: '36%', r: 34, col: '#10b981', sample: '002594, 002230' },
+          { name: 'Value Fin', pct: '29%', r: 29, col: '#6366f1', sample: '601288, 601988' }
+        ]);
+        document.getElementById('ablSecSvg').innerHTML = makeSectorSvg([
+          { name: 'Property',  pct: '12%', r: 18, col: '#f59e0b', sample: '000002.SZ' },
+          { name: 'Fin/Insur', pct: '78%', r: 49, col: '#f43f5e', sample: '601318, 601628' },
+          { name: 'Other',     pct: '10%', r: 15, col: '#94a3b8', sample: '601901.SH' }
+        ]);
+        document.getElementById('fullHeatSvg').innerHTML = makeHeatmapSvg('bear_full');
+        document.getElementById('ablHeatSvg').innerHTML  = makeHeatmapSvg('bear_abl');
+        document.getElementById('fullCap').textContent = 'Fig 5(a,c): Strong blue negative-correlation cells (R_neg active!) cushion the downturn.';
+        document.getElementById('ablCap').textContent  = 'Fig 5(b,d): Nearly all holdings positively correlated (red) — simultaneous drawdown.';
+      }
+    }
+
+    // ========================================================================
+    // TAB 7: COMPLETE PAGE 1-9 DIGEST, FLASHCARDS & QUIZ
+    // ========================================================================
+    const walkItems = [
+      { title: 'Page 1 — Title, Abstract & Section 1 (MPT Equation & 3 RL Limitations)',
+        body: 'Introduces SmartFolio (code at github.com/ChloeWenyiZhang/SmartFolio). Presents Figure 1 & MPT variance decomposition σ²_p = (1/N)σ̄² + (1−1/N)ρ̄σ², proving N dilutes idiosyncratic risk while industry spread [Ang et al., 2009] and low correlation [Choueifaty & Coignard, 2008] isolate unsystematic risk. Contrasts against 3 RL flaws: manual rewards miss momentum/regimes, poor sector diversification, and MLP microstructure blindness during Black Swans (COVID-19 crash).' },
+      { title: 'Page 2 — 3 Framework Contributions, Section 2 Related Work & Algorithm 1',
+        body: 'Details the 3 contributions (synthetic heuristic expert trajectories, 4-objective adaptive reward, heterogeneous GAT policy). Surveys 3 paradigms (Markowitz → Stochastic Portfolio Theory → Deep RL / IRL / GNN-RL). Defines Algorithm 1 (Lines 1–15): greedy descending return selection subject to sector cap k_i < ⌊αK⌋ and correlation cap ρ_i < γ.' },
+      { title: 'Page 3 — Figure 2 Pipeline & Section 3.2 Multi-Objective Reward Learning',
+        body: 'Illustrates (a) Data Preparation, (b) MaxEntIRL Training, and (c) HGAT Actor Network. Formalizes R_return = log(PV_t/PV_{t-1}), sector Shannon entropy R_diversity = −∑ p_s log p_s, low-momentum positive-correlation penalty R_pos, high-momentum negative-correlation incentive R_neg, and Lagrangian-adjusted R_total = ∑_{i=1}^4 λ_i R_i.' },
+      { title: 'Page 4 — Section 3.3 MaxEntIRL, Section 3.4 HGAT Policy & Section 4.1 Datasets',
+        body: 'Derives MaxEntIRL trajectory likelihood P(τ_E|θ), negative log-likelihood loss ℒ(θ), importance-sampled gradient ∇_θℒ, 4-stream modular encoder R_θ(s,a) over K={base,ind,pos,neg} with gradient clipping, and PPO objective. Defines A_ind, discretized correlation ρ̃_ij, Multi-Head GAT Softmax(QK⊤/√d)V, heterogeneous fusion H_fusion = ∑ β_k H_k, and Softmax generator Eq. (1). Introduces CSI 300, CSI 500, NASDAQ 100, S&P 500 (2018–2024).' },
+      { title: 'Page 5 — Preprocessing, 15 Baselines, Hyperparameters & Section 4.2/4.3 Analysis',
+        body: 'Explains 20-day rolling standardization + k-means intra-group normalization, monthly Pearson graphs (±0.2), 15 baselines (9 DL, 3 RL, 3 Time-Series LLMs), 6 metrics (ARR, AVol, MDD, SR, CR, IR), LR 10^-4, batch 128, 128-d hidden, 8 heads, 200 epochs. Analyzes SOTA wins on CSI 300 (0.491 ARR), NASDAQ 100 (0.432 ARR), CSI 500 (0.710 ARR), and low-volatility S&P 500 (0.117 AVol).' },
+      { title: 'Page 6 — Table 1 (384 Numbers), Figure 3 Wealth Curves & Ablation Findings',
+        body: 'Reports full Table 1 (top-10% stock rule for DL baselines) and Figure 3 cumulative wealth curves on CSI 300. Quantifies ablation drops: w/o RN (−38.9% ARR, −34.4% SR), w/o InD (+2.7% ARR but MDD worsens −10.1% → −15.0%), and w/o COR (−12.9% ARR & SR).' },
+      { title: 'Page 7 — Table 2 Ablation Metrics, HGAT Effect, Section 4.4 Regimes & Section 5',
+        body: 'Shows replacing HGAT with MLP drops ARR by 19.1%. Presents Figure 4 (Bull 2024.09: momentum continuation + sector balance) and Figure 5 (Bear 2024.10: mean-reversion into negative-correlated assets) vs w/o RN sector crowding.' },
+      { title: 'Pages 8–9 — Conclusion, Acknowledgements & All 36 References',
+        body: 'Summarizes how SmartFolio bridges financial domain heuristics with MaxEntIRL and HGAT, notes future real-world trading extensions, acknowledges NSFC 62202169 & Shanghai Sailing 23YF1410600, and lists all 36 foundational finance & AI references.' }
+    ];
+
+    function renderWalkthroughs() {
+      document.getElementById('walkthroughList').innerHTML = walkItems.map((w, i) => `
+        <details class="walk-item" ${i === 0 ? 'open' : ''}>
+          <summary><span>${w.title}</span><span class="text-primary mono" style="font-size:12px;">▾</span></summary>
+          <p class="muted" style="margin-top:8px;font-size:12.8px;">${w.body}</p>
+        </details>
+      `).join('');
+    }
+    let allOpen = false;
+    function toggleAllWalkthroughs() {
+      allOpen = !allOpen;
+      document.querySelectorAll('details.walk-item').forEach(d => { d.open = allOpen; });
+    }
+
+    const cardData = [
+      { q: 'MPT Unsystematic Risk Formula (Page 1)?', a: 'σ²_p = (1/N)σ̄² + (1 − 1/N)ρ̄σ². Higher N shrinks (1/N)σ̄²; sector & correlation rules shrink σ̄² and ρ̄.' },
+      { q: 'Two Rejection Gates in Algorithm 1?', a: 'Gate 1: Sector count k_i ≥ ⌊αK⌋ (Line 8). Gate 2: Mean correlation with selected set ρ_i ≥ γ (Line 12).' },
+      { q: 'Why split Momentum in R_pos vs R_neg?', a: 'R_pos penalizes +corr on LOW-momentum losers (avoid joint crash); R_neg rewards −corr hedges on HIGH-momentum winners.' },
+      { q: 'How are λ_1..λ_4 updated in R_total?', a: 'Dynamically balanced via Lagrangian duality across Return, Diversity Entropy, Pos-Corr, and Neg-Corr.' },
+      { q: 'MaxEntIRL Loss ℒ(θ) (Sec 3.3)?', a: 'ℒ(θ) = −E_{π_E}[R_θ(τ)] + log E_{π_A}[exp(R_θ(τ))] — raises expert reward while penalizing arbitrary agent scaling.' },
+      { q: '3 Monthly HGAT Graphs & Threshold?', a: 'A_ind (same sector), A_pos (Pearson ρ > +0.20), A_neg (Pearson ρ < −0.20), fused by 8-head 128-d GAT.' },
+      { q: 'Most Critical Module in Ablation (Table 2)?', a: 'Reward Network (w/o RN): removing it slashes ARR by −38.9% (0.554 → 0.338) and Sharpe by −34.4%.' },
+      { q: 'Bull (2024.09) vs Bear (2024.10) Strategy?', a: 'Bull: balanced growth momentum continuation. Bear: mean-reversion rotation into negatively correlated hedges!' }
+    ];
+
+    function renderCards() {
+      document.getElementById('cardsGrid').innerHTML = cardData.map((c, i) => `
+        <div id="fc_${i}" data-flip="0" onclick="flipCard(${i})" class="subcard flashcard">
+          <span class="pill pill-primary mono" style="align-self:flex-start;">Card #${i + 1}</span>
+          <div id="fcTxt_${i}" style="font-weight:700;font-size:13px;margin:10px 0;">${c.q}</div>
+          <span class="muted" style="font-size:11.5px;">Click to flip ↻</span>
+        </div>
+      `).join('');
+    }
+    function flipCard(i) {
+      const box = document.getElementById('fc_' + i);
+      const txt = document.getElementById('fcTxt_' + i);
+      const isF = box.dataset.flip === '1';
+      box.dataset.flip = isF ? '0' : '1';
+      box.classList.toggle('flipped', !isF);
+      txt.textContent = isF ? cardData[i].q : cardData[i].a;
+    }
+
+    const quizDB = [
+      { q: '1. What problem in conventional IRL does Algorithm 1 solve?',
+        opts: ['Expert trajectory scarcity in financial markets, while preserving domain logic', 'Eliminating the need for neural networks at test time', 'Replacing Softmax portfolio weights with equal 1/N weights'],
+        ans: 0, exp: 'Sec 1 & 3.1: Synthetic heuristic trajectories overcome IRL expert data scarcity [Ng & Russell, 2000].' },
+      { q: '2. What happens when Industry Diversification (w/o InD) is removed in Table 2?',
+        opts: ['ARR drops 38.9%', 'ARR ticks up +2.7% (0.569), but Max Drawdown worsens from -10.1% to -15.0% and Calmar drops to 3.781', 'Volatility drops to zero'],
+        ans: 1, exp: 'Sec 4.3: Sector concentration slightly boosts short-term return at the cost of severe drawdown risk.' },
+      { q: '3. How are features normalized before graph construction (Sec 4.1)?',
+        opts: ['Raw unscaled prices', '20-day rolling-window standardization + k-means clustering for intra-group normalization', 'Annual log-volume only'],
+        ans: 1, exp: 'Sec 4.1: 20-day rolling standardization followed by k-means intra-group normalization.' },
+      { q: '4. Replacing HGAT with a standard MLP (w/o HGAT) changes ARR on CSI 300 by:',
+        opts: ['−19.1% (0.554 → 0.448)', '+15.0%', '0.0%'],
+        ans: 0, exp: 'Sec 4.3 (Page 7): ARR drops 19.1% and all risk-adjusted metrics degrade without graph attention.' },
+      { q: '5. On CSI 500 (Table 1), what Annualized Return Rate (ARR) does SmartFolio achieve?',
+        opts: ['0.250 (25.0%)', '0.710 (71.0%, beating TIME-LLM 0.554 and GPT4TS 0.519)', '0.141 (14.1%)'],
+        ans: 1, exp: 'Table 1: SmartFolio reaches 0.710 ARR, 1.847 SR, and 4.406 CR on CSI 500.' },
+      { q: '6. How does Full SmartFolio adapt during the Oct 2024 Bear pullback (Fig. 5)?',
+        opts: ['Crowds 78% into positively correlated banks', 'Activates mean-reversion by shifting to undervalued negatively correlated assets', 'Halts all trading'],
+        ans: 1, exp: 'Sec 4.4: Shifts into undervalued negative-correlated assets (blue bands in Fig 5c).' }
+    ];
+    const pickedQuiz = {};
+
+    function renderQuiz() {
+      document.getElementById('quizGrid').innerHTML = quizDB.map((q, qi) => {
+        const p = pickedQuiz[qi];
+        return `
+          <div class="subcard stack-sm">
+            <strong style="font-size:13.5px;">${q.q}</strong>
+            <div class="stack-sm">
+              ${q.opts.map((o, oi) => {
+                let st = '';
+                if (p !== undefined) {
+                  if (oi === q.ans) st = 'border-color:var(--sf-emerald);background:var(--sf-emerald-soft);color:var(--sf-emerald);';
+                  else if (oi === p) st = 'border-color:var(--sf-rose);background:var(--sf-rose-soft);color:var(--sf-rose);';
+                }
+                return `<button class="btn" style="width:100%;text-align:left;justify-content:flex-start;${st}" onclick="pickAns(${qi},${oi})">${o}</button>`;
+              }).join('')}
+            </div>
+            ${p !== undefined ? `<div class="muted" style="font-size:12px;padding-top:3px;">💡 ${q.exp}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      const score = Object.keys(pickedQuiz).filter(k => pickedQuiz[k] === quizDB[k].ans).length;
+      document.getElementById('quizScore').textContent = `Score: ${score} / ${quizDB.length}`;
+    }
+    function pickAns(qi, oi) {
+      pickedQuiz[qi] = oi;
+      renderQuiz();
+    }
+
+    // ========================================================================
+    // SEARCH MODAL
+    // ========================================================================
+    const indexItems = [
+      { k: 'σ²_p = (1/N)σ̄² + (1−1/N)ρ̄σ² (Sec 1)', v: 'Modern Portfolio Theory unsystematic risk equation: N dilutes idiosyncratic risk σ̄², while sector & correlation heuristics compress σ̄² and ρ̄.' },
+      { k: 'α, K\' = ⌊αK⌋, γ (Alg. 1, Sec 3.1)', v: 'Heuristic expert rules: α caps max share per industry (K\' stocks max); γ caps max average correlation with already-chosen stocks S.' },
+      { k: 'R_return, R_diversity, R_pos, R_neg (Sec 3.2)', v: '4 reward terms: portfolio log-return, sector Shannon entropy, low-momentum positive-corr penalty, high-momentum negative-corr incentive.' },
+      { k: 'Lagrangian Duality Weights λ_1..λ_4 (Sec 3.2)', v: 'Dynamically rebalances the 4 competing reward objectives across shifting market regimes.' },
+      { k: 'MaxEntIRL & R_θ(s,a) (Sec 3.3)', v: 'Ziebart [2008] / Finn [2016] Maximum Entropy IRL training a 4-stream modular encoder over K={base, ind, pos, neg} with Softmax weights β_k.' },
+      { k: 'HGAT: A_ind, A_pos, A_neg & Eq. (1) (Sec 3.4)', v: '8-head, 128-dim Multi-Head GAT over Industry + Pearson ±0.2 correlation graphs, fused with Residual Linear features into Softmax generator w_t.' },
+      { k: '15 Baselines (Sec 4.1 & Table 1)', v: 'DL: LSTM, GRU, ALSTM, Transformer, PatchTST, DLinear, iTransformer, Crossformer, MASTER. RL: AlphaStock, DeepTrader, DeepPocket. LLM: GPT4TS, TIME-LLM, aLLM4TS.' },
+      { k: '6 Metrics: ARR, AVol, MDD, SR, CR, IR (Sec 4.1)', v: 'Annualized Return, Annualized Volatility, Max Drawdown, Sharpe Ratio, Calmar Ratio, and Information Ratio across CSI 300, CSI 500, NASDAQ 100, S&P 500.' }
+    ];
+    function openModal() {
+      document.getElementById('searchModal').classList.remove('hidden');
+      renderModalList();
+    }
+    function closeModal() {
+      document.getElementById('searchModal').classList.add('hidden');
+    }
+    function renderModalList() {
+      const q = document.getElementById('modalInput').value.toLowerCase();
+      const hits = indexItems.filter(x => x.k.toLowerCase().includes(q) || x.v.toLowerCase().includes(q));
+      document.getElementById('modalResults').innerHTML = hits.map(h => `
+        <div class="subcard stack-sm">
+          <strong class="text-primary">${h.k}</strong>
+          <p class="muted" style="font-size:12.5px;">${h.v}</p>
+        </div>
+      `).join('') || '<div class="muted">No matching term found.</div>';
+    }
+
+    // BOOTSTRAP EVERYTHING
+    drawMPT();
+    selectRw(0);
+    inspectFig2('a');
+    computeAlg1();
+    calcRewards();
+    drawIrlMonitor();
+    drawHGAT();
+    drawTable1();
+    drawAblationChart();
+    drawCaseStudies();
+    renderWalkthroughs();
+    renderCards();
+    renderQuiz();
+  </script>
+</body>
+</html>
